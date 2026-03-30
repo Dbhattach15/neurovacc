@@ -1,0 +1,7 @@
+patient_id,age,sex,vaccine_platform,dose_number,group,CRP,IL6,TNFa,IL1b,IL10,GFAP,NfL,S100B,UCH-L1,neopterin,ferritin,D_dimer
+HE-001,28,M,mRNA,1,Healthy,1.1,2.8,3.9,1.9,4.2,75,5.8,48,65,4.8,72,0.19
+HE-002,35,F,mRNA,1,Healthy,1.4,3.1,4.2,2.1,5.0,82,6.1,51,70,5.2,88,0.21
+NI-001,38,M,mRNA,1,Neuro_Inflamed,2.4,11.8,9.8,6.8,5.9,275,21.5,178,195,13.8,145,0.34
+NI-002,52,F,mRNA,1,Neuro_Inflamed,2.7,12.4,10.2,7.2,6.4,292,23.1,185,208,14.6,158,0.37
+SI-001,41,M,mRNA,1,Systemic_Inflamed,17.8,44.8,24.6,17.9,19.8,138,11.8,108,138,22.1,415,0.78
+SI-002,55,F,mRNA,1,Systemic_Inflamed,21.4,52.1,28.4,21.2,24.5,155,13.6,122,155,26.3,488,0.95

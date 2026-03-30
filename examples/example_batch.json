@@ -1,0 +1,47 @@
+{
+  "name": "example-export",
+  "saved_at": "2026-03-30T12:00:00.000Z",
+  "n": 2,
+  "format": "neurovacc_batch_v1",
+  "patients": [
+    {
+      "patient_id": "HE-001",
+      "age": 28,
+      "sex": "M",
+      "group": "Healthy",
+      "vaccine_platform": "mRNA",
+      "dose_number": 1,
+      "biomarkers": {
+        "CRP": 1.1,
+        "IL6": 2.8,
+        "GFAP": 75,
+        "NfL": 5.8
+      }
+    },
+    {
+      "patient_id": "SI-001",
+      "age": 41,
+      "sex": "M",
+      "group": "Systemic_Inflamed",
+      "vaccine_platform": "mRNA",
+      "dose_number": 1,
+      "biomarkers": {
+        "CRP": 17.8,
+        "IL6": 44.8,
+        "GFAP": 138,
+        "ferritin": 415,
+        "D_dimer": 0.78
+      }
+    }
+  ],
+  "thresholds": {},
+  "meta": {
+    "study": "example-export",
+    "analyst": "D. Bhattacharyya",
+    "sponsor": "Moravian University",
+    "notes": "Example batch file",
+    "date": "2026-03-30T12:00:00.000Z",
+    "tool": "neurovacc v1.0",
+    "n": 2
+  }
+}

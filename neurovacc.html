@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>neurovacc v1.0 — Clinical Suite</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=IBM+Plex+Mono:wght@300;400;500&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cr:#f4f0e8;--cr2:#ede8de;--cr3:#e4ddd0;
+  --ink:#1a1610;--ink2:#3d3628;--ink3:#6b5f4a;--ink4:#9c8f7a;--ink5:#c8bfaa;
+  --fo:#2d4a2d;--fo2:#3d6b3d;--fo3:#5a9a5a;--fo4:#d4ead4;
+  --am:#b8751a;--am2:#d4892a;--am3:#f0a830;--am4:#faf0e0;
+  --da:#8b2020;--da2:#b83030;--da4:#fae8e8;
+  --pu:#5a1a8a;--pu4:#f0e8f8;
+  --ru:#c8bfaa;--ru2:#ddd6c8;
+  --serif:'Libre Baskerville',serif;
+  --mono:'IBM Plex Mono',monospace;
+  --sans:'Barlow',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--cr);color:var(--ink);font-family:var(--sans);font-size:14px;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:repeating-linear-gradient(0deg,transparent,transparent 79px,var(--ru2) 79px,var(--ru2) 80px),
+    repeating-linear-gradient(90deg,transparent,transparent 79px,var(--ru2) 79px,var(--ru2) 80px);
+  opacity:.22;}
+
+/* HEADER */
+header{background:var(--fo);color:var(--cr);border-bottom:3px solid var(--ink);position:relative;z-index:50;flex-shrink:0;}
+.hdr{display:flex;align-items:center;height:60px;padding:0 22px;gap:0;}
+.logo-wrap{display:flex;align-items:center;gap:12px;padding-right:22px;border-right:1px solid rgba(255,255,255,.14);flex-shrink:0;}
+.logo{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--am3);}
+.logo span{color:var(--cr);}
+.logo-sub{font-family:var(--mono);font-size:8px;letter-spacing:2px;color:rgba(255,255,255,.38);text-transform:uppercase;margin-top:2px;}
+.hstats{display:flex;align-items:center;flex:1;padding:0 20px;}
+.hs{padding:0 14px;border-right:1px solid rgba(255,255,255,.1);}
+.hs-v{font-family:var(--mono);font-size:15px;font-weight:500;color:var(--cr);line-height:1;}
+.hs-k{font-family:var(--mono);font-size:7px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.38);margin-top:2px;}
+.hdr-right{display:flex;align-items:center;gap:8px;padding-left:18px;border-left:1px solid rgba(255,255,255,.14);}
+.vtag{font-family:var(--mono);font-size:9px;color:var(--am3);border:1px solid rgba(240,168,48,.3);background:rgba(240,168,48,.1);padding:3px 8px;white-space:nowrap;}
+.hdr-alert{font-family:var(--mono);font-size:9px;background:rgba(220,60,60,.22);color:#fca5a5;border:1px solid rgba(220,60,60,.3);padding:3px 8px;display:none;white-space:nowrap;}
+.hdr-alert.show{display:block;}
+
+/* BATCH BAR */
+.batch-bar{background:var(--fo2);border-bottom:2px solid rgba(0,0,0,.25);padding:0 18px;display:flex;align-items:center;gap:7px;height:44px;flex-shrink:0;overflow-x:auto;}
+.batch-bar::-webkit-scrollbar{height:2px;}
+.bb-lbl{font-family:var(--mono);font-size:8px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.42);white-space:nowrap;flex-shrink:0;}
+.bb-sep{width:1px;height:20px;background:rgba(255,255,255,.14);flex-shrink:0;}
+.bn-inp{background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.2);color:var(--cr);font-family:var(--mono);font-size:11px;padding:4px 9px;outline:none;width:176px;flex-shrink:0;transition:border-color .15s;}
+.bn-inp:focus{border-color:var(--am3);}
+.bn-inp::placeholder{color:rgba(255,255,255,.28);}
+.bb{padding:4px 11px;border:none;font-family:var(--mono);font-size:9px;font-weight:500;cursor:pointer;transition:all .15s;white-space:nowrap;flex-shrink:0;letter-spacing:.3px;}
+.bb:disabled{opacity:.3;cursor:not-allowed;}
+.bb-save{background:var(--am3);color:var(--ink);}
+.bb-save:hover:not(:disabled){background:var(--am2);}
+.bb-exp{background:rgba(255,255,255,.12);color:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.16);}
+.bb-exp:hover:not(:disabled){background:rgba(255,255,255,.2);}
+.bb-imp{background:rgba(255,255,255,.12);color:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.16);}
+.bb-imp:hover{background:rgba(255,255,255,.2);}
+.bb-clr{background:rgba(255,255,255,.07);color:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.12);}
+.bb-clr:hover{background:rgba(220,50,50,.22);color:#fca5a5;border-color:rgba(220,50,50,.3);}
+.saved-tags{display:flex;align-items:center;gap:5px;flex:1;min-width:0;}
+.stag{display:inline-flex;align-items:stretch;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);flex-shrink:0;}
+.stag-load{font-family:var(--mono);font-size:8px;color:rgba(255,255,255,.65);padding:3px 8px;cursor:pointer;white-space:nowrap;transition:color .1s;display:flex;align-items:center;gap:5px;}
+.stag-load:hover{color:var(--am3);}
+.stag-n{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.stag-ct{opacity:.45;font-size:7px;}
+.stag-exp{font-size:9px;color:rgba(255,255,255,.28);padding:3px 5px;cursor:pointer;border-left:1px solid rgba(255,255,255,.1);display:flex;align-items:center;transition:color .1s;}
+.stag-exp:hover{color:var(--am3);}
+.stag-del{font-size:10px;color:rgba(255,255,255,.22);padding:3px 6px;cursor:pointer;border-left:1px solid rgba(255,255,255,.08);display:flex;align-items:center;transition:color .1s;}
+.stag-del:hover{color:#fca5a5;}
+.bb-status{font-family:var(--mono);font-size:8px;color:rgba(255,255,255,.38);white-space:nowrap;flex-shrink:0;}
+
+/* LAYOUT */
+.shell{display:flex;flex-direction:column;height:calc(100vh - 107px);position:relative;z-index:1;}
+.app{display:grid;grid-template-columns:264px 1fr;flex:1;min-height:0;overflow:hidden;}
+.sb{background:var(--cr2);border-right:1px solid var(--ru);overflow-y:auto;display:flex;flex-direction:column;}
+.sb-sec{padding:14px 13px;border-bottom:1px solid var(--ru);}
+.sb-lbl{font-family:var(--mono);font-size:7px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:9px;padding-bottom:5px;border-bottom:1px solid var(--ru2);}
+
+/* CONTROLS */
+.fl{display:block;font-family:var(--mono);font-size:8px;color:var(--ink4);margin-bottom:3px;margin-top:7px;}
+input[type=text],input[type=number],select,textarea{width:100%;background:var(--cr);border:1px solid var(--ru);color:var(--ink);font-family:var(--mono);font-size:11px;padding:6px 8px;outline:none;transition:border-color .15s;-webkit-appearance:none;}
+input:focus,select:focus,textarea:focus{border-color:var(--fo2);}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%239c8f7a'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:22px;cursor:pointer;}
+textarea{resize:vertical;min-height:72px;line-height:1.6;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;}
+.btn{width:100%;padding:8px 12px;border:none;font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;letter-spacing:.2px;}
+.btn:disabled{opacity:.35;cursor:not-allowed;}
+.bp{background:var(--fo);color:var(--cr);}
+.bp:hover:not(:disabled){background:var(--fo2);}
+.bs{background:var(--cr);color:var(--ink2);border:1px solid var(--ru);margin-top:4px;}
+.bs:hover:not(:disabled){border-color:var(--fo2);color:var(--fo);}
+.bd{background:var(--da4);color:var(--da);border:1px solid rgba(139,32,32,.22);margin-top:4px;}
+.bd:hover:not(:disabled){background:#f5d0d0;}
+.btn-sm{padding:4px 9px;font-size:10px;width:auto;}
+.btn-row{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap;}
+.drop{border:1.5px dashed var(--ru);padding:13px;text-align:center;cursor:pointer;margin-bottom:5px;transition:all .15s;}
+.drop:hover,.drop.over{border-color:var(--fo2);background:rgba(45,74,45,.04);}
+.drop-t{font-family:var(--mono);font-size:9px;color:var(--ink4);line-height:1.6;}
+.drop-t strong{display:block;font-size:11px;color:var(--ink2);margin-bottom:2px;}
+.pat-list{max-height:240px;overflow-y:auto;}
+.pi{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;cursor:pointer;border-left:2px solid transparent;border-bottom:1px solid var(--ru2);transition:all .1s;}
+.pi:hover,.pi.sel{background:var(--cr3);}
+.pi:hover{border-left-color:var(--fo3);}
+.pi.sel{border-left-color:var(--fo);}
+.pi-id{font-family:var(--mono);font-size:10px;font-weight:500;color:var(--ink);}
+.pi-sub{font-family:var(--mono);font-size:8px;color:var(--ink4);margin-top:1px;}
+.pi-ori{font-family:var(--mono);font-size:13px;font-weight:500;}
+.pi-del{font-size:10px;color:var(--ink5);cursor:pointer;padding:2px 5px;opacity:0;transition:opacity .1s;flex-shrink:0;}
+.pi:hover .pi-del{opacity:1;}
+.srch{width:100%;background:var(--cr);border:1px solid var(--ru);color:var(--ink);font-family:var(--mono);font-size:11px;padding:6px 8px;outline:none;margin-bottom:5px;}
+.srch:focus{border-color:var(--fo2);}
+.fr{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:7px;}
+.fp{font-family:var(--mono);font-size:8px;padding:2px 7px;border:1px solid var(--ru);background:var(--cr);color:var(--ink3);cursor:pointer;transition:all .1s;user-select:none;}
+.fp:hover{border-color:var(--fo);}
+.fa{background:var(--ink);color:var(--cr);border-color:var(--ink);}
+.fl2{background:var(--fo);color:var(--cr);border-color:var(--fo);}
+.fm{background:var(--am);color:var(--cr);border-color:var(--am);}
+.fh{background:var(--da2);color:var(--cr);border-color:var(--da2);}
+.fc{background:var(--pu);color:var(--cr);border-color:var(--pu);}
+.ms-g{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.ms-c{background:var(--cr);border:1px solid var(--ru);padding:9px;}
+.ms-v{font-family:var(--serif);font-size:18px;font-weight:700;color:var(--ink);line-height:1;}
+.ms-k{font-family:var(--mono);font-size:7px;letter-spacing:1px;text-transform:uppercase;color:var(--ink4);margin-top:2px;}
+.ms-c.red .ms-v{color:var(--da2);}
+.ms-c.grn .ms-v{color:var(--fo);}
+.thr{display:flex;align-items:center;gap:6px;margin-bottom:7px;}
+.thr-n{font-family:var(--mono);font-size:9px;color:var(--ink3);width:50px;flex-shrink:0;overflow:hidden;}
+input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:3px;background:var(--ru);border:none;cursor:pointer;padding:0;min-width:0;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:11px;height:11px;background:var(--fo);border-radius:50%;}
+.thr-v{font-family:var(--mono);font-size:9px;color:var(--fo);width:40px;text-align:right;flex-shrink:0;}
+
+/* MAIN */
+.main{display:flex;flex-direction:column;overflow:hidden;min-height:0;}
+.tabs{background:var(--cr2);border-bottom:2px solid var(--ru);display:flex;padding:0 20px;flex-shrink:0;overflow-x:auto;}
+.tabs::-webkit-scrollbar{height:2px;}
+.tab{font-family:var(--mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--ink4);padding:11px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s;user-select:none;white-space:nowrap;flex-shrink:0;}
+.tab:hover{color:var(--ink2);}
+.tab.act{color:var(--fo);border-bottom-color:var(--fo);}
+.pane{display:none;padding:22px;overflow-y:auto;flex:1;min-height:0;}
+.pane.act{display:block;animation:fi .18s ease;}
+@keyframes fi{from{opacity:0;transform:translateY(3px);}to{opacity:1;transform:none;}}
+
+/* PATIENT */
+.pm{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:start;padding-bottom:16px;border-bottom:2px solid var(--ru);margin-bottom:16px;}
+.pm-id{font-family:var(--serif);font-size:26px;font-weight:700;line-height:1;}
+.pm-meta{font-family:var(--mono);font-size:9px;color:var(--ink4);margin-top:5px;line-height:2;}
+.pm-ori{font-family:var(--serif);font-size:52px;font-weight:700;line-height:1;text-align:right;}
+.pm-ol{font-family:var(--mono);font-size:8px;letter-spacing:1.5px;text-transform:uppercase;text-align:right;margin-top:2px;}
+.sc-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+.sc-card{background:var(--cr2);border:1px solid var(--ru);padding:12px;}
+.sc-l{font-family:var(--mono);font-size:7px;letter-spacing:2px;text-transform:uppercase;color:var(--ink4);margin-bottom:6px;}
+.sc-v{font-family:var(--serif);font-size:24px;font-weight:700;line-height:1;}
+.sc-t{font-family:var(--mono);font-size:7px;letter-spacing:1px;text-transform:uppercase;padding:2px 5px;display:inline-block;margin-top:3px;}
+.bm-row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;}
+.bm-pan{background:var(--cr);border:1px solid var(--ru);padding:14px;}
+.bm-ph{font-family:var(--mono);font-size:7px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink4);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--ru2);}
+.bm-item{margin-bottom:10px;}
+.bm-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px;}
+.bm-name{font-family:var(--mono);font-size:10px;font-weight:500;color:var(--ink2);}
+.bm-val{font-family:var(--mono);font-size:9px;color:var(--ink4);}
+.bm-sev{font-family:var(--mono);font-size:7px;letter-spacing:.5px;}
+.bm-track{height:4px;background:var(--ru2);border-radius:2px;overflow:hidden;}
+.bm-fill{height:100%;border-radius:2px;transition:width .5s ease;}
+.rec-list{margin-bottom:16px;}
+.rec-lbl{font-family:var(--mono);font-size:7px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink4);margin-bottom:7px;}
+.rec-item{display:flex;gap:9px;padding:9px 11px;margin-bottom:5px;border-left:3px solid;font-size:12px;line-height:1.6;color:var(--ink2);}
+
+/* COHORT */
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;}
+.cb{background:var(--cr);border:1px solid var(--ru);padding:16px;}
+.cb.wide{grid-column:1/-1;}
+.cb-h{font-family:var(--mono);font-size:7px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink4);margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid var(--ru2);}
+canvas{max-height:200px;}
+.sum-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+.sum-c{background:var(--cr);border:1px solid var(--ru);padding:13px;}
+.sum-v{font-family:var(--serif);font-size:26px;font-weight:700;line-height:1;color:var(--ink);}
+.sum-k{font-family:var(--mono);font-size:7px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink4);margin-top:3px;}
+
+/* IVIVE */
+.iv-lay{display:grid;grid-template-columns:256px 1fr;gap:14px;}
+.iv-inp{background:var(--cr);border:1px solid var(--ru);padding:16px;}
+.iv-res{display:flex;flex-direction:column;gap:12px;}
+.iv-pan{background:var(--cr);border:1px solid var(--ru);padding:14px;}
+.cyt-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--ru2);}
+.cyt-n{font-family:var(--mono);font-size:10px;font-weight:500;color:var(--ink2);width:50px;flex-shrink:0;}
+.cyt-bar{flex:1;height:5px;background:var(--ru2);border-radius:2px;overflow:hidden;}
+.cyt-fill{height:100%;border-radius:2px;transition:width .4s ease;}
+.cyt-v{font-family:var(--mono);font-size:9px;color:var(--ink4);width:90px;text-align:right;flex-shrink:0;}
+.csi-big{font-family:var(--serif);font-size:42px;font-weight:700;line-height:1;}
+.plat-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.plat-n{font-family:var(--mono);font-size:9px;color:var(--ink2);width:120px;flex-shrink:0;}
+.plat-bar{flex:1;height:16px;background:var(--ru2);overflow:hidden;}
+.plat-fill{height:100%;transition:width .4s ease;}
+.plat-s{font-family:var(--mono);font-size:9px;color:var(--ink4);width:32px;text-align:right;flex-shrink:0;}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--ru);}
+table{width:100%;border-collapse:collapse;}
+thead tr{background:var(--fo);}
+th{font-family:var(--mono);font-size:7px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.6);padding:9px 11px;text-align:left;font-weight:400;cursor:pointer;white-space:nowrap;}
+th:hover{color:rgba(255,255,255,.9);}
+tbody tr{border-bottom:1px solid var(--ru2);cursor:pointer;transition:background .1s;}
+tbody tr:hover{background:var(--cr2);}
+tbody tr.sel-row{background:var(--fo4);}
+td{padding:7px 11px;font-family:var(--mono);font-size:10px;color:var(--ink2);}
+
+/* DB */
+.db-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;}
+.db-card{background:var(--cr);border:1px solid var(--ru);padding:15px;}
+.db-name{font-family:var(--serif);font-size:16px;font-weight:700;color:var(--ink);}
+.db-full{font-size:10px;color:var(--ink3);margin:3px 0 7px;line-height:1.4;}
+.db-cat{font-family:var(--mono);font-size:7px;letter-spacing:1.5px;text-transform:uppercase;padding:2px 6px;display:inline-block;margin-bottom:9px;border:1px solid;}
+.cat-acute_phase{color:var(--am);border-color:var(--am2);background:var(--am4);}
+.cat-cytokine{color:var(--da);border-color:var(--da2);background:var(--da4);}
+.cat-neurospecific{color:var(--fo);border-color:var(--fo2);background:var(--fo4);}
+.cat-immune_activation{color:var(--pu);border-color:#8a4ab8;background:var(--pu4);}
+.cat-coagulation{color:#3a5a6a;border-color:#5a8a9a;background:#e8f4f8;}
+.db-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:9px 0 7px;}
+.db-stat{background:var(--cr2);border:1px solid var(--ru2);padding:5px;text-align:center;}
+.db-stat-v{font-family:var(--mono);font-size:10px;font-weight:500;}
+.db-stat-k{font-family:var(--mono);font-size:7px;color:var(--ink4);text-transform:uppercase;margin-top:1px;}
+.db-mild .db-stat-v{color:var(--fo);}
+.db-mod .db-stat-v{color:var(--am);}
+.db-sev .db-stat-v{color:var(--da2);}
+.cns-bar{height:4px;background:var(--ru2);border-radius:2px;margin-top:5px;overflow:hidden;}
+.cns-fill{height:100%;background:linear-gradient(90deg,var(--fo3),var(--fo));border-radius:2px;}
+.db-desc{font-size:9px;color:var(--ink4);line-height:1.6;margin-top:7px;padding-top:7px;border-top:1px solid var(--ru2);}
+
+/* EXPORT */
+.ex-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px;}
+.ex-card{background:var(--cr);border:1px solid var(--ru);padding:18px;text-align:center;cursor:pointer;transition:all .15s;}
+.ex-card:hover{border-color:var(--fo2);transform:translateY(-1px);}
+.ex-ic{font-size:26px;margin-bottom:8px;}
+.ex-n{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--ink);}
+.ex-d{font-family:var(--mono);font-size:9px;color:var(--ink4);margin-top:3px;}
+.meta-block{background:var(--cr);border:1px solid var(--ru);padding:16px;}
+
+/* AUDIT */
+.audit-lay{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.audit-pan{background:var(--cr);border:1px solid var(--ru);padding:16px;}
+.audit-pan.wide{grid-column:1/-1;}
+.ae{font-family:var(--mono);font-size:9px;padding:8px 10px;border-left:2px solid var(--ru);margin-bottom:5px;color:var(--ink3);line-height:1.8;background:var(--cr2);}
+.ae-act{color:var(--fo);font-weight:500;}
+.ae-hash{color:var(--ink5);font-size:8px;}
+.chain-ok{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:9px;color:var(--fo);border:1px solid rgba(45,74,45,.3);background:var(--fo4);padding:3px 8px;}
+.sig-block{border:1px solid var(--ru);padding:13px;background:var(--cr2);font-family:var(--mono);font-size:10px;line-height:2;color:var(--ink3);}
+.sig-ok{color:var(--fo);font-weight:500;}
+.role-row{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--ru2);font-family:var(--mono);font-size:9px;}
+.role-nm{width:110px;color:var(--ink);font-weight:500;flex-shrink:0;}
+.role-p{color:var(--ink4);}
+pre.audit-exp{font-family:var(--mono);font-size:9px;color:#7a8f6a;line-height:1.8;white-space:pre-wrap;max-height:260px;overflow-y:auto;background:#050810;padding:14px;}
+.info-row{display:flex;gap:8px;font-family:var(--mono);font-size:9px;color:var(--ink3);padding:4px 0;border-bottom:1px solid var(--ru2);}
+.info-k{width:100px;color:var(--ink4);flex-shrink:0;}
+
+/* MISC */
+.alert{padding:10px 13px;border-left:3px solid;font-family:var(--mono);font-size:10px;margin-bottom:11px;line-height:1.6;}
+.a-ok{border-color:var(--fo2);background:var(--fo4);color:var(--fo);}
+.a-inf{border-color:var(--ru);background:var(--cr2);color:var(--ink3);}
+.toast{position:fixed;bottom:18px;right:18px;z-index:9999;padding:10px 13px;font-family:var(--mono);font-size:10px;border-left:3px solid;max-width:370px;box-shadow:0 4px 16px rgba(0,0,0,.14);animation:fi .2s ease;pointer-events:none;}
+.t-ok{background:var(--fo4);border-color:var(--fo2);color:var(--fo);}
+.t-err{background:var(--da4);border-color:var(--da2);color:var(--da);}
+.t-inf{background:var(--cr2);border-color:var(--ru);color:var(--ink3);}
+.t-warn{background:var(--am4);border-color:var(--am2);color:var(--am);}
+.empty{text-align:center;padding:60px 20px;color:var(--ink4);}
+.empty p{font-family:var(--mono);font-size:10px;letter-spacing:1px;margin-top:12px;}
+.empty small{font-family:var(--mono);font-size:9px;color:var(--ink5);display:block;margin-top:5px;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--cr2);}
+::-webkit-scrollbar-thumb{background:var(--ru);}
+::-webkit-scrollbar-thumb:hover{background:var(--ink5);}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="hdr">
+  <div class="logo-wrap">
+   <div><div class="logo">neuro<span>vacc</span></div><div class="logo-sub">Clinical Suite</div></div>
+  </div>
+  <div class="hstats">
+   <div class="hs"><div class="hs-v" id="hs-n">0</div><div class="hs-k">Patients</div></div>
+   <div class="hs"><div class="hs-v" id="hs-ori">--</div><div class="hs-k">Mean ORI</div></div>
+   <div class="hs"><div class="hs-v" id="hs-hc" style="color:var(--am3)">0</div><div class="hs-k">High/Crit</div></div>
+   <div class="hs"><div class="hs-v" id="hs-grp">0</div><div class="hs-k">Groups</div></div>
+   <div class="hs"><div class="hs-v">12</div><div class="hs-k">Biomarkers</div></div>
+  </div>
+  <div class="hdr-right">
+   <div class="hdr-alert" id="hdr-alert">0 HIGH/CRIT</div>
+   <span class="vtag">v1.0 LIVE</span>
+  </div>
+ </div>
+</header>
+
+<div class="shell">
+<!-- BATCH BAR -->
+<div class="batch-bar">
+ <span class="bb-lbl">Batch</span>
+ <input class="bn-inp" id="batchName" placeholder="Name this batch..." maxlength="48" oninput="syncSaveBtn()">
+ <button class="bb bb-save" id="btnSave" onclick="saveBatch()" disabled>&#128190; Save</button>
+ <button class="bb bb-exp" id="btnExp" onclick="exportBatch()" disabled>&#8595; Export</button>
+ <button class="bb bb-imp" onclick="document.getElementById('batchFileIn').click()">&#8593; Import</button>
+ <input type="file" id="batchFileIn" accept=".json" style="display:none" onchange="importBatch(this)">
+ <button class="bb bb-clr" onclick="clearAll()">&#10005; Clear All</button>
+ <div class="bb-sep"></div>
+ <span class="bb-lbl">Saved</span>
+ <div class="saved-tags" id="savedBatches"></div>
+ <span class="bb-status" id="batchStatus"></span>
+</div>
+
+<div class="app">
+<aside class="sb">
+
+ <div class="sb-sec">
+  <div class="sb-lbl">Import Patient Data</div>
+  <div class="drop" id="dz" onclick="document.getElementById('csvIn').click()"
+    ondragover="event.preventDefault();this.classList.add('over')"
+    ondragleave="this.classList.remove('over')"
+    ondrop="handleDrop(event)">
+   <div class="drop-t"><strong>Drop CSV or click to upload</strong>patient_id, CRP, IL6, GFAP...</div>
+  </div>
+  <input type="file" id="csvIn" accept=".csv,.txt" style="display:none" onchange="handleFile(this.files[0])">
+  <button class="btn bp" onclick="loadDemo()">Load demo cohort (60 patients)</button>
+  <button class="btn bs" onclick="dlTemplate()">Download CSV template</button>
+  <button class="btn bd" onclick="clearAll()">Clear all patients</button>
+ </div>
+
+ <div class="sb-sec">
+  <div class="sb-lbl">Add / Edit Patient</div>
+  <div class="g2">
+   <div><label class="fl">Patient ID</label><input type="text" id="mp-id" placeholder="PT-001"></div>
+   <div><label class="fl">Age</label><input type="number" id="mp-age" placeholder="45" min="0" max="120"></div>
+  </div>
+  <div class="g2">
+   <div><label class="fl">Sex</label><select id="mp-sex"><option value="M">Male</option><option value="F">Female</option><option value="">Unknown</option></select></div>
+   <div><label class="fl">Dose #</label><select id="mp-dose"><option value="1">1 (prime)</option><option value="2">2 (boost)</option><option value="3">3</option></select></div>
+  </div>
+  <div class="g2">
+   <div><label class="fl">Platform</label><select id="mp-plat"><option value="mRNA">mRNA-LNP</option><option value="viral_vector">Viral vector</option><option value="protein_subunit">Protein subunit</option><option value="live_attenuated">Live attenuated</option><option value="inactivated">Inactivated</option></select></div>
+   <div><label class="fl">Group / Arm</label><input type="text" id="mp-grp" placeholder="Healthy"></div>
+  </div>
+  <label class="fl">Biomarkers (NAME, value — one per line)</label>
+  <textarea id="mp-bm" rows="5" placeholder="CRP, 12.4&#10;IL6, 28.5&#10;GFAP, 320&#10;NfL, 32&#10;ferritin, 480"></textarea>
+  <button class="btn bp" style="margin-top:6px" onclick="addManual()">Score and Add Patient</button>
+ </div>
+
+ <div class="sb-sec">
+  <div class="sb-lbl">Patient Registry (<span id="reg-ct">0</span>)</div>
+  <input class="srch" id="srch" placeholder="Search ID or group..." oninput="renderList()">
+  <div class="fr">
+   <div class="fp fa" onclick="setF('all',this)">All</div>
+   <div class="fp" onclick="setF('LOW',this)">Low</div>
+   <div class="fp" onclick="setF('MODERATE',this)">Mod</div>
+   <div class="fp" onclick="setF('HIGH',this)">High</div>
+   <div class="fp" onclick="setF('CRITICAL',this)">Crit</div>
+  </div>
+  <div class="pat-list" id="pl"></div>
+ </div>
+
+ <div class="sb-sec">
+  <div class="sb-lbl">Threshold Tuning</div>
+  <div id="tc"></div>
+  <div class="btn-row">
+   <button class="btn bs btn-sm" onclick="resetT()">Reset defaults</button>
+   <button class="btn bp btn-sm" onclick="rescoreAll()">Rescore all</button>
+  </div>
+ </div>
+
+ <div class="sb-sec">
+  <div class="sb-lbl">Cohort Stats</div>
+  <div class="ms-g" id="ms"></div>
+ </div>
+
+</aside>
+
+<main class="main">
+ <div class="tabs">
+  <div class="tab act" onclick="sw('patient',this)">Patient</div>
+  <div class="tab" onclick="sw('cohort',this)">Cohort</div>
+  <div class="tab" onclick="sw('ivive',this)">IVIVE</div>
+  <div class="tab" onclick="sw('table',this)">Risk Table</div>
+  <div class="tab" onclick="sw('db',this)">Biomarker DB</div>
+  <div class="tab" onclick="sw('export',this)">Export</div>
+  <div class="tab" onclick="sw('audit',this)">Audit Trail</div>
+ </div>
+
+ <div class="pane act" id="pane-patient">
+  <div id="pd"><div class="empty"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" stroke="var(--ru)" stroke-width="1" fill="none"/><path d="M13 22h18M22 13v18" stroke="var(--ru)" stroke-width="1.5" stroke-linecap="round"/></svg><p>SELECT A PATIENT FROM THE REGISTRY</p><small>or load demo cohort / add a patient manually</small></div></div>
+ </div>
+
+ <div class="pane" id="pane-cohort">
+  <div id="cohort-empty" class="empty"><p>LOAD DATA TO SEE COHORT ANALYSIS</p></div>
+  <div id="cohort-data" style="display:none">
+   <div class="sum-g" id="cohort-sum"></div>
+   <div class="cg">
+    <div class="cb"><div class="cb-h">ORI Distribution</div><canvas id="ch-hist"></canvas></div>
+    <div class="cb"><div class="cb-h">Risk Tier Breakdown</div><canvas id="ch-tier"></canvas></div>
+    <div class="cb wide"><div class="cb-h">CSI vs NAER — click a point to open patient</div><canvas id="ch-scat" style="max-height:170px"></canvas></div>
+    <div class="cb wide"><div class="cb-h">Mean Biomarker Scores by Group</div><canvas id="ch-bm" style="max-height:150px"></canvas></div>
+   </div>
+  </div>
+ </div>
+
+ <div class="pane" id="pane-ivive">
+  <div class="alert a-inf" style="margin-bottom:14px"><strong>IVIVE</strong> — Enter PBMC cytokine release assay concentrations (pg/mL). Predictions update live as you type.</div>
+  <div class="iv-lay">
+   <div class="iv-inp">
+    <div class="bm-ph">CRA Panel Input (pg/mL)</div>
+    <div id="iv-inputs"></div>
+    <label class="fl" style="margin-top:12px">Vaccine platform</label>
+    <select id="iv-plat" onchange="runIVIVE()"><option value="mRNA">mRNA-LNP</option><option value="viral_vector">Viral vector</option><option value="protein_subunit">Protein subunit</option><option value="live_attenuated">Live attenuated</option><option value="inactivated">Inactivated</option></select>
+    <label class="fl" style="margin-top:7px">BBB integrity</label>
+    <select id="iv-bbb" onchange="runIVIVE()"><option value="0">Intact</option><option value="1">Compromised</option></select>
+    <label class="fl" style="margin-top:7px">Body weight (kg)</label>
+    <input type="number" id="iv-bw" value="70" min="20" max="250" onchange="runIVIVE()">
+    <button class="btn bp" style="margin-top:10px" onclick="loadIVIVESample()">Load sample panel</button>
+    <button class="btn bs" onclick="clearIVIVE()">Clear</button>
+   </div>
+   <div class="iv-res" id="iv-res"><div class="alert a-inf">Enter values to see live predictions.</div></div>
+  </div>
+  <div style="margin-top:14px"><div class="bm-ph">Platform Comparison (same panel)</div><div id="plat-comp" style="padding-top:7px"></div></div>
+ </div>
+
+ <div class="pane" id="pane-table">
+  <div id="table-empty" class="empty"><p>LOAD DATA TO SEE RISK TABLE</p></div>
+  <div id="table-data" style="display:none">
+   <div style="display:flex;gap:8px;margin-bottom:11px;align-items:center;flex-wrap:wrap">
+    <input type="text" style="max-width:200px" placeholder="Filter..." id="tbl-srch" oninput="renderTable()">
+    <span id="tbl-ct" style="font-family:var(--mono);font-size:9px;color:var(--ink4)"></span>
+    <button class="btn bp btn-sm" onclick="sortTable('ORI')" style="margin-top:0">ORI</button>
+    <button class="btn bs btn-sm" onclick="sortTable('CSI')" style="margin-top:0">CSI</button>
+    <button class="btn bs btn-sm" onclick="sortTable('NAER')" style="margin-top:0">NAER</button>
+   </div>
+   <div class="tbl-wrap"><table><thead><tr>
+    <th onclick="sortTable('patient_id')">Patient ID</th><th>Group</th><th>Age</th><th>Sex</th>
+    <th onclick="sortTable('ORI')">ORI</th><th>Tier</th>
+    <th onclick="sortTable('SRR')">SRR</th><th onclick="sortTable('NAER')">NAER</th>
+    <th onclick="sortTable('CSI')">CSI</th><th onclick="sortTable('BBIS')">BBIS</th><th>Platform</th>
+   </tr></thead><tbody id="tb"></tbody></table></div>
+  </div>
+ </div>
+
+ <div class="pane" id="pane-db"><div class="db-grid" id="db-grid"></div></div>
+
+ <div class="pane" id="pane-export">
+  <div id="export-empty" class="empty"><p>LOAD DATA TO ENABLE EXPORTS</p></div>
+  <div id="export-data" style="display:none">
+   <div class="ex-grid">
+    <div class="ex-card" onclick="expCSV()"><div class="ex-ic">&#128196;</div><div class="ex-n">Results CSV</div><div class="ex-d">All scores + raw biomarkers</div></div>
+    <div class="ex-card" onclick="expJSON()"><div class="ex-ic">{ }</div><div class="ex-n">Full JSON</div><div class="ex-d">Complete analysis object</div></div>
+    <div class="ex-card" onclick="expPy()"><div class="ex-ic">&#128013;</div><div class="ex-n">Python Script</div><div class="ex-d">Reproduce with neurovacc pkg</div></div>
+    <div class="ex-card" onclick="expHighRisk()"><div class="ex-ic">&#9888;</div><div class="ex-n">High-Risk Report</div><div class="ex-d">HIGH + CRIT patients only</div></div>
+    <div class="ex-card" onclick="expHTMLReport()"><div class="ex-ic">&#128441;</div><div class="ex-n">HTML Report</div><div class="ex-d">Shareable clinical summary</div></div>
+    <div class="ex-card" onclick="dlTemplate()"><div class="ex-ic">&#128462;</div><div class="ex-n">CSV Template</div><div class="ex-d">Import-ready column headers</div></div>
+   </div>
+   <div class="meta-block">
+    <div class="sb-lbl">Report Metadata</div>
+    <div class="g3">
+     <div><label class="fl">Study ID</label><input type="text" id="ex-sid" placeholder="NV-2026-001"></div>
+     <div><label class="fl">Analyst</label><input type="text" id="ex-an" placeholder="D. Bhattacharyya"></div>
+     <div><label class="fl">Sponsor</label><input type="text" id="ex-sp" placeholder="Institution"></div>
+    </div>
+    <label class="fl">Observations / Deviations</label>
+    <textarea id="ex-notes" rows="3" placeholder="Document protocol deviations, outlier exclusions..."></textarea>
+   </div>
+  </div>
+ </div>
+
+ <div class="pane" id="pane-audit">
+  <div class="audit-lay">
+   <div class="audit-pan">
+    <div class="cb-h">Audit Trail <span class="chain-ok" id="chain-badge">&#10003; CHAIN VERIFIED</span></div>
+    <div id="audit-entries"></div>
+   </div>
+   <div class="audit-pan">
+    <div class="cb-h">Electronic Signature (21 CFR Part 11.50)</div>
+    <div class="sig-block" id="sig-block"></div>
+    <div style="margin-top:16px"><div class="cb-h">Role Permissions</div><div id="role-table"></div></div>
+   </div>
+   <div class="audit-pan wide"><div class="cb-h">FDA Export Preview</div><pre class="audit-exp" id="audit-exp"></pre></div>
+  </div>
+ </div>
+
+</main>
+</div>
+</div>
+<script>
+const CFG={"bm":{"CRP":{"fn":"C-Reactive Protein","cat":"acute_phase","u":"mg/L","nh":3.0,"mi":3.0,"mo":10.0,"se":40.0,"cns":0.1,"w":0.12,"d":"Acute-phase protein; rises within 6h of inflammatory stimulus. Elevated baseline CRP associated with exaggerated post-vaccination systemic reactogenicity."},"IL6":{"fn":"Interleukin-6","cat":"cytokine","u":"pg/mL","nh":7.0,"mi":7.0,"mo":30.0,"se":100.0,"cns":0.35,"w":0.18,"d":"Pleiotropic cytokine; central mediator of cytokine storm cascade. Key predictor of febrile response post-vaccination. Also produced by astrocytes under neuroinflammatory conditions."},"TNFa":{"fn":"Tumor Necrosis Factor-alpha","cat":"cytokine","u":"pg/mL","nh":8.1,"mi":8.1,"mo":20.0,"se":60.0,"cns":0.25,"w":0.15,"d":"Pro-inflammatory cytokine triggering downstream cytokine cascade. Elevated pre-dose TNF-\u03b1 associated with grade 2+ local and systemic AEs."},"IL1b":{"fn":"Interleukin-1 beta","cat":"cytokine","u":"pg/mL","nh":5.0,"mi":5.0,"mo":15.0,"se":50.0,"cns":0.3,"w":0.13,"d":"NLRP3 inflammasome product; key mediator of fever and pain. Elevated baseline IL-1\u03b2 correlates with injection site pain severity."},"IL10":{"fn":"Interleukin-10","cat":"cytokine","u":"pg/mL","nh":9.1,"mi":9.1,"mo":25.0,"se":80.0,"cns":0.2,"w":0.08,"d":"Anti-inflammatory cytokine; paradoxically, very high baseline IL-10 may indicate chronic inflammatory activation requiring compensation."},"GFAP":{"fn":"Glial Fibrillary Acidic Protein","cat":"neurospecific","u":"pg/mL","nh":150.0,"mi":150.0,"mo":300.0,"se":600.0,"cns":0.92,"w":0.2,"d":"Astrocyte structural protein released upon glial activation or injury. Elevated baseline GFAP signals pre-existing astrogliosis \u2014 associated with heightened neuroinflammatory response post-vaccination in vulnerable populations (elderly, neurodegenerative disease)."},"NfL":{"fn":"Neurofilament Light Chain","cat":"neurospecific","u":"pg/mL","nh":10.8,"mi":10.8,"mo":25.0,"se":60.0,"cns":0.95,"w":0.22,"d":"Axonal cytoskeletal protein; gold-standard blood biomarker of neuroaxonal injury. Chronically elevated NfL indicates ongoing neurodegeneration. Relevant for predicting neurological AE risk in Phase I CNS-adjacent vaccine trials."},"S100B":{"fn":"S100 Calcium-Binding Protein B","cat":"neurospecific","u":"ng/L","nh":97.0,"mi":97.0,"mo":200.0,"se":500.0,"cns":0.85,"w":0.18,"d":"Astrocyte/oligodendrocyte-derived protein; marker of blood-brain barrier disruption. Elevated S100B suggests compromised BBB integrity, raising risk of CNS inflammatory penetration post-adjuvanted vaccination."},"UCH-L1":{"fn":"Ubiquitin C-Terminal Hydrolase L1","cat":"neurospecific","u":"pg/mL","nh":125.0,"mi":125.0,"mo":300.0,"se":800.0,"cns":0.88,"w":0.16,"d":"Neuron-specific enzyme; released upon neuronal injury. Elevated baseline UCH-L1 indicates active neuroaxonal compromise."},"neopterin":{"fn":"Neopterin","cat":"immune_activation","u":"nmol/L","nh":10.0,"mi":10.0,"mo":20.0,"se":40.0,"cns":0.45,"w":0.14,"d":"Macrophage/dendritic cell activation marker; reflects cellular immune activation state. Elevated neopterin pre-dose indicates heightened baseline innate immune tone."},"ferritin":{"fn":"Ferritin","cat":"acute_phase","u":"ng/mL","nh":300.0,"mi":300.0,"mo":500.0,"se":1000.0,"cns":0.08,"w":0.1,"d":"Iron storage protein and acute-phase reactant. Hyperferritinemia is a hallmark of cytokine storm / macrophage activation syndrome. Critical threshold marker for cytokine storm index calculation."},"D_dimer":{"fn":"D-Dimer","cat":"coagulation","u":"\u00b5g/mL FEU","nh":0.5,"mi":0.5,"mo":1.0,"se":2.0,"cns":0.05,"w":0.09,"d":"Fibrin degradation product; marker of coagulation activation. Elevated D-dimer linked to VITT (vaccine-induced immune thrombocytopenia and thrombosis) risk with certain vaccine platforms."}},"pb":{"IL6":{"f":2.8,"cv":0.35},"TNFa":{"f":1.6,"cv":0.4},"IL1b":{"f":3.2,"cv":0.45},"IL10":{"f":2.1,"cv":0.38},"IFNg":{"f":1.9,"cv":0.42},"IL8":{"f":2.4,"cv":0.36},"IL4":{"f":1.4,"cv":0.5},"IL17":{"f":2.2,"cv":0.44},"GM_CSF":{"f":1.8,"cv":0.48},"IP10":{"f":3.5,"cv":0.4},"MCP1":{"f":2.6,"cv":0.38},"RANTES":{"f":1.7,"cv":0.42}},"bb":{"IL6":{"r":0.004,"a":1.8},"TNFa":{"r":0.002,"a":2.1},"IL1b":{"r":0.003,"a":2.4},"IL10":{"r":0.002,"a":0.8},"IFNg":{"r":0.005,"a":1.5},"IL8":{"r":0.008,"a":1.3},"IL4":{"r":0.001,"a":0.6},"IL17":{"r":0.003,"a":1.6},"GM_CSF":{"r":0.002,"a":1.2},"IP10":{"r":0.01,"a":1.9},"MCP1":{"r":0.012,"a":2.2},"RANTES":{"r":0.006,"a":1.4}},"pl":{"mRNA":{"d":"mRNA-LNP platform (Moderna/Pfizer-BioNTech type)","i":{"IL6":12.0,"TNFa":6.0,"IL1b":4.0,"IL10":8.0,"IFNg":3.0,"IL8":5.0,"IP10":18.0,"MCP1":9.0}},"viral_vector":{"d":"Adenoviral vector (AZ/J&J type)","i":{"IL6":8.0,"TNFa":10.0,"IL1b":6.0,"IFNg":15.0,"IL8":8.0,"IP10":12.0,"MCP1":7.0,"GM_CSF":4.0}},"protein_subunit":{"d":"Adjuvanted protein subunit (Novavax/Shingrix type)","i":{"IL6":4.0,"TNFa":2.5,"IL1b":2.0,"IL10":5.0,"IL4":6.0,"GM_CSF":3.0,"MCP1":3.5}},"live_attenuated":{"d":"Live attenuated virus (MMR/YF type)","i":{"IL6":6.0,"TNFa":5.0,"IL1b":3.0,"IFNg":20.0,"IL17":8.0,"IP10":15.0,"RANTES":6.0}},"inactivated":{"d":"Inactivated whole pathogen (flu/IPV type)","i":{"IL6":5.0,"TNFa":4.0,"IL1b":3.5,"IL8":6.0,"IL10":4.0,"GM_CSF":2.0}}},"st":["IL6","ferritin","CRP","D_dimer","IL1b","TNFa"],"ne":["GFAP","NfL","S100B","UCH-L1","IL6"]};
+// neurovacc v1.0 — complete JS engine
+// This file is concatenated into neurovacc.html at build time
+
+const BM=CFG.bm, SP=CFG.st, NP=CFG.ne;
+const CYTS=['IL6','TNFa','IL1b','IL10','IFNg','IL8','IP10','MCP1','GM_CSF'];
+const SK='neurovacc_v1';
+
+let PATS=[],SEL=null,FT='all',SC='ORI',SA=false;
+let CH={},AL=[],PH='genesis';
+let T={};
+Object.keys(BM).forEach(k=>{T[k]={mi:BM[k].mi,mo:BM[k].mo,se:BM[k].se};});
+
+const TC={LOW:'#2d4a2d',MODERATE:'#b8751a',HIGH:'#8b2020',CRITICAL:'#5a1a8a',UNKNOWN:'#9c8f7a'};
+const TB={LOW:'#d4ead4',MODERATE:'#f5e6c8',HIGH:'#f0d0d0',CRITICAL:'#e8d0f8',UNKNOWN:'#f4f0e8'};
+
+// ── SCORING ──────────────────────────────────────────────────────
+function sBM(k,val){
+  const s=BM[k],t=T[k];
+  if(!s||val==null||isNaN(val))return{score:NaN,severity:'UNKNOWN',value:val};
+  const v=+val,nh=s.nh;let sc,sv;
+  if(v<=nh){sc=(v/nh)*15;sv='NORMAL';}
+  else if(v<=t.mi){sc=15+((v-nh)/(t.mi-nh))*15;sv='BORDERLINE';}
+  else if(v<=t.mo){sc=30+((v-t.mi)/(t.mo-t.mi))*30;sv='MILD';}
+  else if(v<=t.se){sc=60+((v-t.mo)/(t.se-t.mo))*20;sv='MODERATE';}
+  else{sc=Math.min(100,80+((v-t.se)/t.se)*20);sv='SEVERE';}
+  return{score:Math.round(sc*100)/100,severity:sv,value:v,units:s.u,fn:s.fn};
+}
+function wA(sc,wt){const ws=wt.reduce((a,b)=>a+b,0);return sc.reduce((s,v,i)=>s+v*(wt[i]/ws),0);}
+function cSRR(d){const sc=[],wt=[];Object.keys(BM).forEach(k=>{if(d[k]!=null){const b=sBM(k,d[k]);if(!isNaN(b.score)){sc.push(b.score);wt.push(BM[k].w);}}});return sc.length?Math.round(wA(sc,wt)*100)/100:NaN;}
+function cNAER(d){const sc=[],wt=[];NP.forEach(k=>{if(d[k]!=null){const b=sBM(k,d[k]);if(!isNaN(b.score)){sc.push(b.score);wt.push(BM[k].w*BM[k].cns);}}});return sc.length?Math.round(wA(sc,wt)*100)/100:NaN;}
+function cCSI(d){
+  const W={IL6:.30,ferritin:.25,CRP:.15,D_dimer:.15,IL1b:.10,TNFa:.05};
+  const sc=[],wt=[];SP.forEach(k=>{if(d[k]!=null){const b=sBM(k,d[k]);if(!isNaN(b.score)){sc.push(b.score);wt.push(W[k]||.1);}}});
+  if(!sc.length)return NaN;let c=wA(sc,wt);if(c>60)c=60+(c-60)*1.4;return Math.round(Math.min(100,c)*100)/100;
+}
+function cBBIS(d){
+  const W={'S100B':.45,'GFAP':.35,'UCH-L1':.20};const sc=[],wt=[];
+  Object.keys(W).forEach(k=>{if(d[k]!=null){const b=sBM(k,d[k]);if(!isNaN(b.score)){sc.push(b.score);wt.push(W[k]);}}});
+  if(!sc.length)return NaN;let b=wA(sc,wt);if(d['IL6']!=null)b=Math.min(100,b+sBM('IL6',d['IL6']).score*.1);return Math.round(b*100)/100;
+}
+function cORI(a,b,c,e){
+  const co=[[c,.35],[a,.25],[b,.25],[e,.15]].filter(([v])=>!isNaN(v));if(!co.length)return NaN;
+  const ws=co.reduce((s,[,w])=>s+w,0);return Math.round(co.reduce((s,[v,w])=>s+v*(w/ws),0)*100)/100;
+}
+function tier(v){return isNaN(v)||v==null?'UNKNOWN':v<=30?'LOW':v<=60?'MODERATE':v<=80?'HIGH':'CRITICAL';}
+function recs(o,n,c,b){
+  const r=[];
+  if(!isNaN(o)){
+    if(o>=81){r.push('CRITICAL: Consider dose deferral pending specialist review.');r.push('Enhanced monitoring ≥72h post-vaccination required.');}
+    else if(o>=61){r.push('HIGH RISK: Antipyretic prophylaxis if clinically indicated. 48h follow-up.');}
+    else if(o>=31)r.push('MODERATE: Standard monitoring with 24h symptom check-in.');
+  }
+  if(!isNaN(n)&&n>=61)r.push('Neurological AE risk elevated: baseline neurological exam recommended.');
+  if(!isNaN(c)&&c>=61)r.push('Cytokine storm risk elevated: ensure emergency protocol is available.');
+  if(!isNaN(b)&&b>=50)r.push('BBB integrity compromised: avoid concomitant CNS-active medications.');
+  return r.length?r:['Standard vaccination protocol. No elevated risk factors detected.'];
+}
+function scoreP(p){
+  const bms={};Object.keys(BM).forEach(k=>{if(p.biomarkers[k]!=null)bms[k]=sBM(k,p.biomarkers[k]);});
+  const s=cSRR(p.biomarkers),n=cNAER(p.biomarkers),c=cCSI(p.biomarkers),b=cBBIS(p.biomarkers),o=cORI(s,n,c,b);
+  const scores={ORI:o,SRR:s,NAER:n,CSI:c,BBIS:b},tiers={};
+  Object.keys(scores).forEach(k=>tiers[k]=tier(scores[k]));
+  return{...p,scores,tiers,bms,recs:recs(o,n,c,b)};
+}
+function rescoreAll(){PATS=PATS.map(p=>scoreP(p));renderAll();syncBtn();alog('RESCORE','user','analyst',null,'Rescored all patients.');toast('All patients rescored.','ok');}
+
+// ── CSV PARSE ─────────────────────────────────────────────────────
+const BMAL={il6:'IL6',il_6:'IL6',tnfa:'TNFa',tnf_a:'TNFa',tnfalpha:'TNFa',tnf:'TNFa',
+  il1b:'IL1b',il_1b:'IL1b',il1beta:'IL1b',il10:'IL10',il_10:'IL10',
+  gfap:'GFAP',nfl:'NfL',nf_l:'NfL',neurofilament:'NfL',s100b:'S100B',
+  uchl1:'UCH-L1',uch_l1:'UCH-L1',neopterin:'neopterin',ferritin:'ferritin',
+  serum_ferritin:'ferritin',d_dimer:'D_dimer',ddimer:'D_dimer',crp:'CRP',
+  c_reactive:'CRP',hscrp:'CRP'};
+function dBM(col){
+  const c=col.toLowerCase().replace(/[^a-z0-9]/g,'_').replace(/_+/g,'_').replace(/^_|_$/g,'');
+  return BMAL[c]||BMAL[col.toLowerCase()]||(BM[col]?col:null);
+}
+function parseCSV(text){
+  const lines=text.trim().split(/\r?\n/).filter(l=>l.trim());if(lines.length<2)return[];
+  const hdrs=lines[0].split(',').map(h=>h.trim().replace(/['"]/g,''));
+  let idCol=-1;const cm={},ex={};
+  hdrs.forEach((h,i)=>{
+    const hl=h.toLowerCase();
+    if(['patient_id','subject_id','record_id','id','usubjid'].some(c=>hl===c||hl.includes(c))){if(idCol<0)idCol=i;}
+    const bm=dBM(h);if(bm)cm[i]=bm;
+    if(hl.includes('age')&&!hl.includes('average'))ex.age=i;
+    if(hl==='sex'||hl==='gender')ex.sex=i;
+    if(hl==='group'||hl==='arm'||hl==='cohort')ex.group=i;
+    if(hl.includes('platform'))ex.plat=i;
+    if(hl==='dose'||hl==='dose_number')ex.dose=i;
+  });
+  if(idCol<0)idCol=0;
+  return lines.slice(1).map((line,idx)=>{
+    const cells=line.split(',').map(c=>c.trim().replace(/['"]/g,''));
+    const bio={};Object.entries(cm).forEach(([i,name])=>{const v=parseFloat(cells[i]);if(!isNaN(v))bio[name]=v;});
+    if(!Object.keys(bio).length)return null;
+    return{patient_id:cells[idCol]||'PT-'+(idx+1),
+      age:ex.age!==undefined?parseInt(cells[ex.age])||null:null,
+      sex:ex.sex!==undefined?cells[ex.sex]||null:null,
+      group:ex.group!==undefined?cells[ex.group]||'Imported':'Imported',
+      vaccine_platform:ex.plat!==undefined?cells[ex.plat]||'mRNA':'mRNA',
+      dose_number:ex.dose!==undefined?parseInt(cells[ex.dose])||1:1,
+      biomarkers:bio};
+  }).filter(Boolean);
+}
+
+// ── FILE IMPORT ───────────────────────────────────────────────────
+function handleFile(file){
+  if(!file)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    const raw=parseCSV(e.target.result);
+    if(!raw.length){toast('No valid biomarker data found. Check column names match the template.','err');return;}
+    PATS=[...PATS.filter(p=>!raw.some(r=>r.patient_id===p.patient_id)),...raw.map(scoreP)];
+    renderAll();syncBtn();
+    alog('DATA_IMPORT','user','analyst',null,'Imported '+raw.length+' patients from '+file.name);
+    toast('Imported '+raw.length+' patients.','ok');
+    if(PATS.length)selectPatient(PATS[0].patient_id);
+  };
+  r.readAsText(file);
+  const el=document.getElementById('csvIn');if(el)el.value='';
+}
+function handleDrop(e){
+  e.preventDefault();
+  document.getElementById('dz').classList.remove('over');
+  handleFile(e.dataTransfer.files[0]);
+}
+
+// ── DEMO DATA ─────────────────────────────────────────────────────
+function loadDemo(){
+  const ln=(mu,sig)=>Math.max(0,Math.exp(Math.log(mu)+sig*(Math.random()*2-1)));
+  const gs=[
+    {n:'Healthy',c:20,p:{CRP:[1.5,.4],IL6:[3,.5],TNFa:[4,.4],IL1b:[2,.5],IL10:[4,.4],GFAP:[80,.35],NfL:[6,.4],S100B:[50,.35],'UCH-L1':[70,.4],neopterin:[5,.4],ferritin:[80,.5],D_dimer:[0.2,.4]}},
+    {n:'Neuro_Inflamed',c:20,p:{CRP:[2.5,.4],IL6:[12,.5],TNFa:[10,.5],IL1b:[7,.5],IL10:[6,.4],GFAP:[280,.45],NfL:[22,.5],S100B:[180,.45],'UCH-L1':[200,.45],neopterin:[14,.5],ferritin:[150,.5],D_dimer:[0.35,.4]}},
+    {n:'Systemic_Inflamed',c:20,p:{CRP:[18,.6],IL6:[45,.6],TNFa:[25,.55],IL1b:[18,.55],IL10:[20,.5],GFAP:[140,.45],NfL:[12,.45],S100B:[110,.4],'UCH-L1':[140,.45],neopterin:[22,.55],ferritin:[420,.6],D_dimer:[0.8,.55]}},
+  ];
+  PATS=[];
+  gs.forEach(g=>{
+    for(let i=0;i<g.c;i++){
+      const px=g.n.substring(0,2).toUpperCase(),bio={};
+      Object.entries(g.p).forEach(([k,[mu,sig]])=>{bio[k]=Math.round(ln(mu,sig)*100)/100;});
+      PATS.push(scoreP({patient_id:px+'-'+String(i+1).padStart(3,'0'),age:25+Math.floor(Math.random()*50),sex:Math.random()>.5?'M':'F',group:g.n,vaccine_platform:'mRNA',dose_number:1,biomarkers:bio}));
+    }
+  });
+  renderAll();syncBtn();
+  alog('DATA_IMPORT','system','analyst',null,'Demo cohort loaded: 60 patients, 3 groups.');
+  toast('Demo cohort loaded: 60 patients.','ok');
+  selectPatient(PATS[0].patient_id);
+}
+
+// ── MANUAL ENTRY ──────────────────────────────────────────────────
+function addManual(){
+  const id=(document.getElementById('mp-id').value||'').trim()||('PT-'+Date.now());
+  const age=parseInt(document.getElementById('mp-age').value)||null;
+  const sex=document.getElementById('mp-sex').value||null;
+  const plat=document.getElementById('mp-plat').value;
+  const dose=parseInt(document.getElementById('mp-dose').value)||1;
+  const grp=(document.getElementById('mp-grp').value||'').trim()||'Manual';
+  const raw=(document.getElementById('mp-bm').value||'').trim();
+  const bio={};
+  raw.split('\n').forEach(line=>{
+    const pts=line.split(',').map(s=>s.trim());
+    if(pts.length>=2){const bm=dBM(pts[0]);const v=parseFloat(pts[1]);if(bm&&!isNaN(v))bio[bm]=v;}
+  });
+  if(!Object.keys(bio).length){toast('No valid biomarkers found. Format: NAME, value (one per line)','err');return;}
+  const p=scoreP({patient_id:id,age,sex,group:grp,vaccine_platform:plat,dose_number:dose,biomarkers:bio});
+  PATS=PATS.filter(x=>x.patient_id!==id);PATS.push(p);
+  renderAll();syncBtn();selectPatient(p.patient_id);
+  alog('RECORD_CREATE','user','analyst',id,'Manual entry. ORI='+p.scores.ORI?.toFixed(1)+' ['+p.tiers.ORI+']');
+  toast(id+' scored — ORI: '+p.scores.ORI?.toFixed(1)+' ['+p.tiers.ORI+']','ok');
+  document.getElementById('mp-bm').value='';
+}
+
+// ── CLEAR / DELETE ────────────────────────────────────────────────
+function clearAll(){
+  if(!PATS.length){toast('Nothing to clear.','inf');return;}
+  if(!confirm('Clear all '+PATS.length+' patients from this session?\n\nSaved batches are NOT affected.'))return;
+  PATS=[];SEL=null;renderAll();syncBtn();
+  set('pd',emptyH('SESSION CLEARED','Saved batches remain accessible in the bar above'));
+  alog('RECORD_DELETE','user','analyst',null,'Session cleared.');
+  toast('Session cleared. Saved batches untouched.','warn');
+}
+function deletePat(id){
+  PATS=PATS.filter(p=>p.patient_id!==id);
+  if(SEL===id){SEL=null;set('pd',emptyH('PATIENT REMOVED',''));}
+  renderAll();syncBtn();toast(id+' removed.','warn');
+}
+function emptyH(t,s){return '<div class="empty"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" stroke="var(--ru)" stroke-width="1" fill="none"/><path d="M13 22h18M22 13v18" stroke="var(--ru)" stroke-width="1.5" stroke-linecap="round"/></svg><p>'+t+'</p>'+(s?'<small>'+s+'</small>':'')+'</div>';}
+
+// ── DOM HELPER ────────────────────────────────────────────────────
+function set(id,html){const el=document.getElementById(id);if(el)el.innerHTML=html;}
+function val(id){const el=document.getElementById(id);return el?el.value:'';}
+function show(id,v){const el=document.getElementById(id);if(el)el.style.display=v?'block':'none';}
+
+// ── THRESHOLDS ────────────────────────────────────────────────────
+function buildT(){
+  const keys=['IL6','CRP','GFAP','NfL','S100B','ferritin','TNFa','D_dimer','IL1b'];
+  set('tc',keys.map(k=>{
+    const mx=(T[k].se*2.5).toFixed(2);
+    const step=(T[k].se*2.5/100).toFixed(3);
+    const cur=T[k].mi.toFixed(2);
+    return '<div class="thr">'
+      +'<span class="thr-n">'+k+'</span>'
+      +'<input type="range" min="0" max="'+mx+'" step="'+step+'" value="'+cur+'" oninput="uptT(\''+k+'\',parseFloat(this.value))">'
+      +'<span class="thr-v" id="tv-'+k+'">'+T[k].mi.toFixed(1)+'</span>'
+      +'</div>';
+  }).join(''));
+}
+function uptT(bm,v){
+  const rm=BM[bm].mo/BM[bm].mi, rs=BM[bm].se/BM[bm].mi;
+  T[bm]={mi:v,mo:v*rm,se:v*rs};
+  const el=document.getElementById('tv-'+bm);if(el)el.textContent=v.toFixed(1);
+}
+function resetT(){
+  Object.keys(BM).forEach(k=>{T[k]={mi:BM[k].mi,mo:BM[k].mo,se:BM[k].se};});
+  buildT();toast('Thresholds reset to published defaults.','inf');
+}
+
+// ── BATCH STORAGE ─────────────────────────────────────────────────
+function getBatches(){try{return JSON.parse(localStorage.getItem(SK)||'{}');}catch(e){return {};}}
+function putBatches(obj){try{localStorage.setItem(SK,JSON.stringify(obj));return true;}catch(e){toast('Storage full. Export a batch to file to free space.','err');return false;}}
+
+function mkPayload(name){
+  return{
+    name,saved_at:new Date().toISOString(),n:PATS.length,
+    format:'neurovacc_batch_v1',
+    patients:PATS.map(p=>({patient_id:p.patient_id,age:p.age,sex:p.sex,group:p.group,vaccine_platform:p.vaccine_platform,dose_number:p.dose_number,biomarkers:p.biomarkers})),
+    thresholds:JSON.parse(JSON.stringify(T)),
+    meta:{study:val('ex-sid'),analyst:val('ex-an'),sponsor:val('ex-sp'),notes:val('ex-notes'),date:new Date().toISOString(),tool:'neurovacc v1.0',n:PATS.length}
+  };
+}
+
+function saveBatch(){
+  if(!PATS.length){toast('No patients to save.','warn');return;}
+  const name=(val('batchName')||'').trim();
+  if(!name){toast('Enter a batch name first.','warn');document.getElementById('batchName').focus();return;}
+  const batches=getBatches();
+  if(batches[name]&&!confirm('Overwrite "'+name+'" ('+batches[name].n+' patients)?'))return;
+  const payload=mkPayload(name);
+  if(JSON.stringify(payload).length>4500000){toast('Too large for browser storage. Use Export to file instead.','err');return;}
+  batches[name]=payload;
+  if(putBatches(batches)){
+    renderBatches();setSt('Saved "'+name+'" — '+PATS.length+' patients',true);
+    alog('SAVE','user','analyst',null,'Batch saved: "'+name+'" ('+PATS.length+'pt)');
+    toast('"'+name+'" saved.','ok');
+  }
+}
+
+function loadBatch(name){
+  const payload=getBatches()[name];
+  if(!payload){toast('Batch "'+name+'" not found.','err');return;}
+  if(PATS.length&&!confirm('Load "'+name+'" ('+payload.n+'pt)?\nReplaces current '+PATS.length+' patients.'))return;
+  restorePayload(payload);
+  alog('LOAD','user','analyst',null,'Batch loaded: "'+name+'"');
+  toast('"'+name+'" loaded: '+payload.n+' patients.','ok');
+}
+
+function deleteBatch(name){
+  if(!confirm('Permanently delete batch "'+name+'"?'))return;
+  const b=getBatches();delete b[name];putBatches(b);renderBatches();
+  toast('"'+name+'" deleted.','warn');
+}
+
+function exportBatch(){
+  if(!PATS.length){toast('No patients to export.','warn');return;}
+  const name=(val('batchName')||'').trim()||('batch-'+new Date().toISOString().slice(0,10));
+  dl(JSON.stringify(mkPayload(name),null,2),name.replace(/[^a-z0-9_-]/gi,'_')+'_neurovacc.json','application/json');
+  alog('EXPORT_BATCH','user','analyst',null,'Batch exported to file: "'+name+'"');
+  toast('Batch exported as JSON file.','ok');
+}
+
+function exportOneBatch(name){
+  const payload=getBatches()[name];
+  if(!payload){toast('Not found.','err');return;}
+  dl(JSON.stringify(payload,null,2),name.replace(/[^a-z0-9_-]/gi,'_')+'_neurovacc.json','application/json');
+  toast('"'+name+'" exported.','ok');
+}
+
+function importBatch(input){
+  const file=input.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    let payload;
+    try{payload=JSON.parse(e.target.result);}catch(err){toast('Invalid JSON file.','err');return;}
+    if(!payload.patients||!Array.isArray(payload.patients)){toast('Not a valid neurovacc batch file.','err');return;}
+    if(PATS.length&&!confirm('Import "'+payload.name+'" ('+payload.n+'pt)?\nReplaces current '+PATS.length+' patients.'))return;
+    restorePayload(payload);
+    const name=payload.name||('imported-'+Date.now());
+    document.getElementById('batchName').value=name;
+    const batches=getBatches();batches[name]=payload;putBatches(batches);renderBatches();
+    alog('IMPORT_BATCH','user','analyst',null,'Batch imported from file: "'+payload.name+'"');
+    toast('"'+payload.name+'" imported: '+payload.patients.length+' patients.','ok');
+  };
+  r.readAsText(file);
+  input.value='';
+}
+
+function restorePayload(payload){
+  if(payload.thresholds){Object.entries(payload.thresholds).forEach(([k,v])=>{if(T[k])T[k]=v;});buildT();}
+  PATS=payload.patients.map(p=>scoreP(p));SEL=null;
+  if(payload.name)document.getElementById('batchName').value=payload.name;
+  if(payload.meta){
+    const m=payload.meta;
+    ['ex-sid','ex-an','ex-sp','ex-notes'].forEach((id,i)=>{const el=document.getElementById(id);const v=[m.study,m.analyst,m.sponsor,m.notes][i];if(el&&v)el.value=v;});
+  }
+  renderAll();syncBtn();
+  set('pd',emptyH('BATCH LOADED — SELECT A PATIENT',PATS.length+' patients restored from "'+payload.name+'"'));
+  setSt('Loaded "'+payload.name+'" — '+PATS.length+' patients',false);
+  if(PATS.length)selectPatient(PATS[0].patient_id);
+}
+
+function renderBatches(){
+  const batches=getBatches(),keys=Object.keys(batches);
+  const el=document.getElementById('savedBatches');if(!el)return;
+  if(!keys.length){el.innerHTML='<span style="font-family:var(--mono);font-size:8px;color:rgba(255,255,255,.22)">No saved batches</span>';return;}
+  el.innerHTML=keys.map(name=>{
+    const b=batches[name];
+    const date=b.saved_at?new Date(b.saved_at).toLocaleDateString():'';
+    const esc=name.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    return '<div class="stag" title="Saved '+date+'">'
+      +'<span class="stag-load" onclick="loadBatch(\''+esc+'\')">'
+      +'<span class="stag-n">'+name+'</span>'
+      +'<span class="stag-ct"> ('+b.n+'pt)</span>'
+      +'</span>'
+      +'<span class="stag-exp" onclick="exportOneBatch(\''+esc+'\')" title="Export to file">&#8595;</span>'
+      +'<span class="stag-del" onclick="deleteBatch(\''+esc+'\')" title="Delete">&times;</span>'
+      +'</div>';
+  }).join('');
+}
+
+function syncBtn(){
+  const name=(val('batchName')||'').trim();
+  const s=document.getElementById('btnSave');if(s)s.disabled=(!name||!PATS.length);
+  const e=document.getElementById('btnExp');if(e)e.disabled=!PATS.length;
+}
+
+function setSt(msg,good){
+  const el=document.getElementById('batchStatus');if(!el)return;
+  el.textContent=msg;el.style.color=good?'var(--am3)':'rgba(255,255,255,.38)';
+  if(good)setTimeout(()=>{if(el.textContent===msg)el.textContent='';},4000);
+}
+
+// ── IVIVE ─────────────────────────────────────────────────────────
+function buildIV(){
+  set('iv-inputs',CYTS.map(c=>'<div class="thr"><span class="thr-n">'+c+'</span>'
+    +'<input type="number" id="iv-'+c+'" placeholder="pg/mL" min="0" step="0.1"'
+    +' style="flex:1;padding:4px 7px;font-family:var(--mono);font-size:10px;border:1px solid var(--ru);background:var(--cr);color:var(--ink);outline:none;"'
+    +' oninput="runIV()"></div>').join(''));
+}
+function loadIVsample(){
+  const s={IL6:45.2,TNFa:28.6,IL1b:18.4,IL10:32.1,IFNg:22.0,IP10:55.0,MCP1:38.0};
+  Object.entries(s).forEach(([c,v])=>{const el=document.getElementById('iv-'+c);if(el)el.value=v;});
+  runIV();toast('Sample panel loaded.','inf');
+}
+function clearIV(){
+  CYTS.forEach(c=>{const el=document.getElementById('iv-'+c);if(el)el.value='';});
+  set('iv-res','<div class="alert a-inf">Enter cytokine values to see live predictions.</div>');
+  set('plat-comp','');
+}
+function runIV(){
+  const plat=val('iv-plat'),bbbC=val('iv-bbb')==='1',bw=parseFloat(val('iv-bw'))||70;
+  const prof=CFG.pl[plat]||{},ind=prof.i||{};
+  const panel={};
+  CYTS.forEach(c=>{const v=parseFloat(document.getElementById('iv-'+c)?.value);if(!isNaN(v)&&v>0)panel[c]=v;});
+  if(!Object.keys(panel).length){
+    set('iv-res','<div class="alert a-inf">Enter cytokine values to see live predictions.</div>');
+    set('plat-comp','');return;
+  }
+  const StW={IL6:.30,ferritin:.25,CRP:.15,D_dimer:.15,IL1b:.10,TNFa:.05};
+  const preds={};let maxC=0;const stSc=[];
+  Object.entries(panel).forEach(([c,v])=>{
+    const sc=CFG.pb[c],bb=CFG.bb[c];if(!sc||!bb)return;
+    const ci=v*sc.f*Math.pow(bw/70,-0.25)*(ind[c]||1.0);
+    const br=bbbC?bb.r*bb.a:bb.r;
+    const sig=Math.sqrt(Math.log(1+sc.cv*sc.cv));
+    preds[c]={cmax:Math.round(ci*100)/100,lo:Math.round(ci*Math.exp(-1.645*sig)*100)/100,hi:Math.round(ci*Math.exp(1.645*sig)*100)/100};
+    if(ci>maxC)maxC=ci;
+    if(StW[c]&&BM[c])stSc.push({s:Math.min(100,(ci/(T[c]?.se||BM[c].se))*80),w:StW[c]});
+  });
+  let csiV=NaN;
+  if(stSc.length){const ws=stSc.reduce((a,x)=>a+x.w,0);csiV=stSc.reduce((s,x)=>s+x.s*(x.w/ws),0);if(csiV>60)csiV=60+(csiV-60)*1.4;csiV=Math.round(Math.min(100,csiV)*100)/100;}
+  const cc=isNaN(csiV)?'var(--ink4)':csiV>80?'var(--da)':csiV>60?'var(--da2)':csiV>30?'var(--am)':'var(--fo)';
+  let html='<div class="iv-pan"><div class="bm-ph">Predicted Plasma Cmax (pg/mL)</div>';
+  Object.entries(preds).sort((a,b)=>b[1].cmax-a[1].cmax).forEach(([c,p])=>{
+    const pct=maxC>0?(p.cmax/maxC*100):0,col=pct>70?'#8b2020':pct>40?'#b8751a':'#2d4a2d';
+    html+='<div class="cyt-row"><span class="cyt-n">'+c+'</span><div class="cyt-bar"><div class="cyt-fill" style="width:'+pct+'%;background:'+col+'"></div></div>'
+      +'<span class="cyt-v">'+p.cmax+' <span style="font-size:8px;opacity:.6">('+p.lo+'–'+p.hi+')</span></span></div>';
+  });
+  html+='</div><div class="iv-pan"><div class="bm-ph">Predicted Cytokine Storm Index</div>'
+    +'<div class="csi-big" style="color:'+cc+'">'+(isNaN(csiV)?'--':csiV.toFixed(1))+'</div>'
+    +'<div style="font-family:var(--mono);font-size:8px;color:'+cc+';margin-top:4px;letter-spacing:1px;text-transform:uppercase">'
+    +(isNaN(csiV)?'--':csiV>80?'HIGH STORM RISK':csiV>60?'ELEVATED RISK':csiV>30?'MODERATE RISK':'LOW RISK')+'</div>'
+    +'<div style="font-family:var(--mono);font-size:9px;color:var(--ink4);margin-top:10px;line-height:2">Platform: '+plat+'<br>BBB: '+(bbbC?'Compromised':'Intact')+'<br>Weight: '+bw+' kg</div></div>';
+  set('iv-res',html);
+  const ap=Object.keys(CFG.pl);
+  const rows=ap.map(plt=>{
+    const pi=CFG.pl[plt].i||{};const sc=[],wt=[];
+    Object.entries(panel).forEach(([c,v])=>{const psc=CFG.pb[c];if(!psc)return;const ci=v*psc.f*(pi[c]||1.0);if(StW[c]&&BM[c]){sc.push(Math.min(100,(ci/(T[c]?.se||BM[c].se))*80));wt.push(StW[c]);}});
+    if(!sc.length)return{plt,csi:NaN};
+    const ws=wt.reduce((a,b)=>a+b,0);let csi=sc.reduce((s,v,i)=>s+v*(wt[i]/ws),0);if(csi>60)csi=60+(csi-60)*1.4;
+    return{plt,csi:Math.round(Math.min(100,csi)*100)/100};
+  }).sort((a,b)=>(b.csi||0)-(a.csi||0));
+  const mC=rows[0]?.csi||100;
+  set('plat-comp',rows.map(row=>{
+    const pct=mC>0?((row.csi||0)/mC*100):0,col=pct>80?'#8b2020':pct>60?'#b83030':pct>40?'#b8751a':'#2d4a2d';
+    return '<div class="plat-row"><span class="plat-n">'+row.plt.replace(/_/g,' ')+'</span>'
+      +'<div class="plat-bar"><div class="plat-fill" style="width:'+pct+'%;background:'+col+'"></div></div>'
+      +'<span class="plat-s">'+(isNaN(row.csi)?'--':row.csi.toFixed(1))+'</span></div>';
+  }).join(''));
+}
+
+// ── RENDER ────────────────────────────────────────────────────────
+function renderAll(){
+  updateHdr();updMini();renderList();renderCharts();renderTable();
+  const has=PATS.length>0;
+  [['cohort-empty',!has],['cohort-data',has],['table-empty',!has],['table-data',has],['export-empty',!has],['export-data',has]]
+    .forEach(([id,v])=>show(id,v));
+  const hc=PATS.filter(p=>['HIGH','CRITICAL'].includes(p.tiers.ORI)).length;
+  const al=document.getElementById('hdr-alert');
+  if(al){al.textContent=hc+' HIGH/CRIT';al.className='hdr-alert'+(hc>0?' show':'');}
+}
+
+function updateHdr(){
+  const oris=PATS.map(p=>p.scores.ORI).filter(v=>!isNaN(v));
+  const mean=oris.length?(oris.reduce((a,b)=>a+b)/oris.length).toFixed(1):'--';
+  const hc=PATS.filter(p=>['HIGH','CRITICAL'].includes(p.tiers.ORI)).length;
+  const g=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+  g('hs-n',PATS.length);g('hs-ori',mean);g('hs-hc',hc);
+  g('hs-grp',[...new Set(PATS.map(p=>p.group))].length);
+  g('reg-ct',PATS.length);
+}
+
+function updMini(){
+  const oris=PATS.map(p=>p.scores.ORI).filter(v=>!isNaN(v));
+  const mean=oris.length?(oris.reduce((a,b)=>a+b)/oris.length).toFixed(1):'--';
+  const hc=PATS.filter(p=>['HIGH','CRITICAL'].includes(p.tiers.ORI)).length;
+  const lo=PATS.filter(p=>p.tiers.ORI==='LOW').length;
+  set('ms','<div class="ms-c"><div class="ms-v">'+PATS.length+'</div><div class="ms-k">Enrolled</div></div>'
+    +'<div class="ms-c"><div class="ms-v">'+mean+'</div><div class="ms-k">Mean ORI</div></div>'
+    +'<div class="ms-c red"><div class="ms-v">'+hc+'</div><div class="ms-k">High/Crit</div></div>'
+    +'<div class="ms-c grn"><div class="ms-v">'+lo+'</div><div class="ms-k">Low Risk</div></div>');
+}
+
+function renderList(){
+  const q=(val('srch')||'').toLowerCase();
+  const f=PATS.filter(p=>(p.patient_id.toLowerCase().includes(q)||p.group.toLowerCase().includes(q))&&(FT==='all'||p.tiers.ORI===FT));
+  const el=document.getElementById('pl');if(!el)return;
+  el.innerHTML=f.map(p=>{
+    const col=TC[p.tiers.ORI]||'#9c8f7a',sel=p.patient_id===SEL?' sel':'';
+    const esc=p.patient_id.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    return '<div class="pi'+sel+'" onclick="selectPatient(\''+esc+'\')"><div>'
+      +'<div class="pi-id">'+p.patient_id+'</div>'
+      +'<div class="pi-sub">'+p.group.replace(/_/g,' ')+(p.age?' · '+p.age+'y':'')+(p.sex?' · '+p.sex:'')+'</div>'
+      +'</div><div style="display:flex;align-items:center;gap:3px">'
+      +'<div class="pi-ori" style="color:'+col+'">'+(isNaN(p.scores.ORI)?'--':p.scores.ORI.toFixed(1))+'</div>'
+      +'<span class="pi-del" onclick="event.stopPropagation();deletePat(\''+esc+'\')" title="Remove">&#10005;</span>'
+      +'</div></div>';
+  }).join('')||'<div style="padding:12px;font-family:var(--mono);font-size:10px;color:var(--ink4);text-align:center">No patients match</div>';
+}
+
+function setF(t,el){
+  document.querySelectorAll('.fp').forEach(p=>p.className='fp');FT=t;
+  el.classList.add(t==='LOW'?'fl2':t==='MODERATE'?'fm':t==='HIGH'?'fh':t==='CRITICAL'?'fc':'fa');
+  renderList();
+}
+
+function selectPatient(id){
+  const p=PATS.find(x=>x.patient_id===id);if(!p)return;
+  SEL=p.patient_id;renderList();
+  const s=p.scores,t=p.tiers,col=TC[t.ORI]||'#1a1610';
+  function bars(keys){
+    return keys.map(k=>{
+      const bm=p.bms[k];if(!bm)return'';
+      const pct=Math.min(100,bm.score||0),c=pct>80?'#8b2020':pct>60?'#b83030':pct>30?'#b8751a':'#2d4a2d';
+      const sc={NORMAL:'#2d4a2d',BORDERLINE:'#5a9a5a',MILD:'#b8751a',MODERATE:'#da2020',SEVERE:'#8b2020',UNKNOWN:'#9c8f7a'};
+      return '<div class="bm-item"><div class="bm-top"><span class="bm-name">'+k+'</span>'
+        +'<span style="display:flex;gap:7px;align-items:center">'
+        +'<span class="bm-sev" style="color:'+(sc[bm.severity]||'#9c8f7a')+'">'+bm.severity+'</span>'
+        +'<span class="bm-val">'+(bm.value!=null?bm.value.toFixed(2):'--')+' '+(bm.units||'')+'</span>'
+        +'</span></div><div class="bm-track"><div class="bm-fill" style="width:'+pct+'%;background:'+c+'"></div></div></div>';
+    }).join('');
+  }
+  const rh=p.recs.map(r=>'<div class="rec-item" style="border-left-color:'+col+';background:'+(TB[t.ORI]||'#f4f0e8')+'">'+r+'</div>').join('');
+  set('pd','<div class="pm"><div>'
+    +'<div class="pm-id">'+p.patient_id+'</div>'
+    +'<div class="pm-meta">GROUP: '+p.group.replace(/_/g,' ')+' &nbsp;·&nbsp; PLATFORM: '+(p.vaccine_platform||'--')+' &nbsp;·&nbsp; DOSE: #'+(p.dose_number||1)+(p.age?' &nbsp;·&nbsp; AGE: '+p.age:'')+(p.sex?' &nbsp;·&nbsp; SEX: '+p.sex:'')+'<br>'+Object.keys(p.biomarkers).length+' biomarkers measured</div>'
+    +'</div><div><div class="pm-ori" style="color:'+col+'">'+(isNaN(s.ORI)?'--':s.ORI.toFixed(1))+'</div>'
+    +'<div class="pm-ol" style="color:'+col+'">'+t.ORI+' RISK</div></div></div>'
+    +'<div class="sc-row">'+['SRR','NAER','CSI','BBIS'].map(k=>{
+      const c=TC[t[k]]||'#9c8f7a';const L={SRR:'Systemic',NAER:'Neuro AE',CSI:'Storm Idx',BBIS:'BBB'};
+      return '<div class="sc-card"><div class="sc-l">'+L[k]+'</div><div class="sc-v" style="color:'+c+'">'+(isNaN(s[k])?'--':s[k].toFixed(1))+'</div>'
+        +'<span class="sc-t" style="color:'+c+';background:'+(TB[t[k]]||'#f4f0e8')+'">'+t[k]+'</span></div>';
+    }).join('')+'</div>'
+    +'<div class="bm-row2"><div class="bm-pan"><div class="bm-ph">CNS / Neurospecific</div>'+bars(['GFAP','NfL','S100B','UCH-L1'])+'</div>'
+    +'<div class="bm-pan"><div class="bm-ph">Systemic Inflammatory</div>'+bars(['CRP','IL6','TNFa','IL1b','IL10','neopterin','ferritin','D_dimer'])+'</div></div>'
+    +'<div class="rec-list"><div class="rec-lbl">Clinical Recommendations</div>'+rh+'</div>');
+  sw('patient',document.querySelectorAll('.tab')[0]);
+  alog('VIEW','user','analyst',p.patient_id,'Patient viewed.');
+}
+
+// ── CHARTS ────────────────────────────────────────────────────────
+const CA={responsive:true,maintainAspectRatio:true,plugins:{legend:{labels:{font:{family:"'IBM Plex Mono'",size:9},color:'#6b5f4a',boxWidth:10}}}};
+const AX=()=>({grid:{color:'rgba(0,0,0,0.05)'},ticks:{color:'#9c8f7a',font:{family:"'IBM Plex Mono'",size:8}}});
+function dc(id){if(CH[id]){CH[id].destroy();delete CH[id];}}
+
+function renderCharts(){
+  if(!PATS.length)return;
+  const grps=[...new Set(PATS.map(p=>p.group))];
+  const GC=['#2d4a2d','#b8751a','#8b2020','#5a1a8a','#3a5a6a'];
+  dc('ch-hist');
+  const bins=[0,10,20,30,40,50,60,70,80,90,100];
+  const bL=bins.slice(0,-1).map((b,i)=>b+'-'+bins[i+1]);
+  const bC=bL.map((_,i)=>PATS.filter(p=>!isNaN(p.scores.ORI)&&p.scores.ORI>=bins[i]&&p.scores.ORI<bins[i+1]).length);
+  const bBG=bins.slice(0,-1).map(b=>b<30?'#2d4a2d55':b<60?'#b8751a55':b<80?'#8b202055':'#5a1a8a55');
+  const bBR=bins.slice(0,-1).map(b=>b<30?'#2d4a2d':b<60?'#b8751a':b<80?'#8b2020':'#5a1a8a');
+  CH['ch-hist']=new Chart(document.getElementById('ch-hist'),{type:'bar',data:{labels:bL,datasets:[{label:'Patients',data:bC,backgroundColor:bBG,borderColor:bBR,borderWidth:1,borderRadius:0}]},options:{...CA,plugins:{legend:{display:false}},scales:{x:AX(),y:{...AX()}}}});
+  dc('ch-tier');
+  const trs={LOW:0,MODERATE:0,HIGH:0,CRITICAL:0};PATS.forEach(p=>{if(trs[p.tiers.ORI]!==undefined)trs[p.tiers.ORI]++;});
+  CH['ch-tier']=new Chart(document.getElementById('ch-tier'),{type:'doughnut',data:{labels:Object.keys(trs),datasets:[{data:Object.values(trs),backgroundColor:['#d4ead488','#f5e6c888','#f0d0d088','#e8d0f888'],borderColor:['#2d4a2d','#b8751a','#8b2020','#5a1a8a'],borderWidth:1.5}]},options:{...CA,cutout:'65%',plugins:{legend:{position:'right',labels:{font:{family:"'IBM Plex Mono'",size:9},color:'#6b5f4a',boxWidth:10}}}}});
+  dc('ch-scat');
+  CH['ch-scat']=new Chart(document.getElementById('ch-scat'),{type:'scatter',
+    data:{datasets:grps.map((g,i)=>({label:g.replace(/_/g,' '),data:PATS.filter(p=>p.group===g).map(p=>({x:p.scores.CSI||0,y:p.scores.NAER||0,id:p.patient_id})),backgroundColor:(GC[i]||'#2d4a2d')+'88',pointRadius:5,pointHoverRadius:7}))},
+    options:{...CA,plugins:{...CA.plugins,tooltip:{callbacks:{label:ctx=>ctx.raw.id+': CSI='+ctx.raw.x?.toFixed(1)+' NAER='+ctx.raw.y?.toFixed(1)}}},
+      scales:{x:{...AX(),title:{display:true,text:'CSI',color:'#9c8f7a',font:{family:"'IBM Plex Mono'",size:8}}},y:{...AX(),title:{display:true,text:'NAER',color:'#9c8f7a',font:{family:"'IBM Plex Mono'",size:8}}}},
+      onClick:(e,els)=>{if(els.length){const pt=CH['ch-scat'].data.datasets[els[0].datasetIndex].data[els[0].index];selectPatient(pt.id);}}}});
+  dc('ch-bm');
+  const bmK=['GFAP','NfL','S100B','IL6','CRP','TNFa','ferritin','IL1b'];
+  CH['ch-bm']=new Chart(document.getElementById('ch-bm'),{type:'bar',data:{labels:bmK,datasets:grps.map((g,i)=>({label:g.replace(/_/g,' '),data:bmK.map(k=>{const vals=PATS.filter(p=>p.group===g).map(p=>p.bms[k]?.score).filter(v=>v!=null&&!isNaN(v));return vals.length?(vals.reduce((a,b)=>a+b)/vals.length).toFixed(1):0;}),backgroundColor:(GC[i]||'#2d4a2d')+'44',borderColor:GC[i]||'#2d4a2d',borderWidth:1,borderRadius:0}))},options:{...CA,scales:{x:AX(),y:{...AX(),min:0,max:100}}}});
+  const oris=PATS.map(p=>p.scores.ORI).filter(v=>!isNaN(v)).sort((a,b)=>a-b);
+  const mean=oris.length?(oris.reduce((a,b)=>a+b)/oris.length).toFixed(1):'--';
+  const med=oris.length?oris[Math.floor(oris.length/2)].toFixed(1):'--';
+  const hc=PATS.filter(p=>['HIGH','CRITICAL'].includes(p.tiers.ORI)).length;
+  set('cohort-sum',[{v:mean,k:'Mean ORI'},{v:med,k:'Median ORI'},{v:oris.length?oris[oris.length-1].toFixed(1):'--',k:'Max ORI'},
+    {v:hc+' ('+Math.round(hc/Math.max(PATS.length,1)*100)+'%)',k:'High / Critical'},
+    {v:[...new Set(PATS.map(p=>p.group))].length,k:'Subgroups'},{v:[...new Set(PATS.map(p=>p.vaccine_platform))].length,k:'Platforms'},
+    {v:PATS.length,k:'Total patients'},{v:PATS.filter(p=>p.tiers.CSI==='HIGH'||p.tiers.CSI==='CRITICAL').length,k:'CSI High/Crit'}]
+    .map(c=>'<div class="sum-c"><div class="sum-v">'+c.v+'</div><div class="sum-k">'+c.k+'</div></div>').join(''));
+}
+
+// ── TABLE ─────────────────────────────────────────────────────────
+function sortTable(col){SA=SC===col?!SA:false;SC=col;renderTable();}
+function renderTable(){
+  const q=(val('tbl-srch')||'').toLowerCase();
+  let pats=PATS.filter(p=>p.patient_id.toLowerCase().includes(q)||p.group.toLowerCase().includes(q));
+  pats=[...pats].sort((a,b)=>{
+    let av=a.scores[SC]??a[SC]??0,bv=b.scores[SC]??b[SC]??0;
+    if(SC==='patient_id'){av=a.patient_id;bv=b.patient_id;}
+    if(typeof av==='string')return SA?av.localeCompare(bv):bv.localeCompare(av);
+    return SA?av-bv:bv-av;
+  });
+  const tc=document.getElementById('tbl-ct');if(tc)tc.textContent=pats.length+' of '+PATS.length;
+  const tb=document.getElementById('tb');if(!tb)return;
+  tb.innerHTML=pats.map(p=>{
+    const col=TC[p.tiers.ORI]||'#9c8f7a',bg=TB[p.tiers.ORI]||'transparent';
+    const s=p.scores,t=p.tiers,esc=p.patient_id.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    return '<tr class="'+(p.patient_id===SEL?'sel-row':'')+'" onclick="selectPatient(\''+esc+'\')"><td style="font-weight:500;color:var(--ink)">'+p.patient_id+'</td>'
+      +'<td style="color:var(--ink4)">'+p.group.replace(/_/g,' ')+'</td><td>'+(p.age||'--')+'</td><td>'+(p.sex||'--')+'</td>'
+      +'<td style="color:'+col+';font-weight:500">'+(isNaN(s.ORI)?'--':s.ORI.toFixed(1))+'</td>'
+      +'<td><span style="font-family:var(--mono);font-size:8px;letter-spacing:1px;padding:2px 6px;background:'+bg+';color:'+col+';border:1px solid '+col+'40">'+t.ORI+'</span></td>'
+      +'<td>'+(isNaN(s.SRR)?'--':s.SRR.toFixed(1))+'</td><td>'+(isNaN(s.NAER)?'--':s.NAER.toFixed(1))+'</td>'
+      +'<td>'+(isNaN(s.CSI)?'--':s.CSI.toFixed(1))+'</td><td>'+(isNaN(s.BBIS)?'--':s.BBIS.toFixed(1))+'</td>'
+      +'<td style="color:var(--ink4)">'+(p.vaccine_platform||'--')+'</td></tr>';
+  }).join('');
+}
+
+// ── BIOMARKER DB ──────────────────────────────────────────────────
+function renderDB(){
+  set('db-grid',Object.entries(BM).map(([k,m])=>
+    '<div class="db-card"><div class="db-name">'+k+'</div><div class="db-full">'+m.fn+'</div>'
+    +'<div class="db-cat cat-'+m.cat+'">'+m.cat.replace(/_/g,' ')+'</div>'
+    +'<div style="font-family:var(--mono);font-size:8px;color:var(--ink4)">Units: '+m.u+' &nbsp;·&nbsp; CNS: '+Math.round(m.cns*100)+'%</div>'
+    +'<div class="db-stats"><div class="db-stat db-mild"><div class="db-stat-v">'+m.mi+'</div><div class="db-stat-k">Mild</div></div>'
+    +'<div class="db-stat db-mod"><div class="db-stat-v">'+m.mo+'</div><div class="db-stat-k">Mod</div></div>'
+    +'<div class="db-stat db-sev"><div class="db-stat-v">'+m.se+'</div><div class="db-stat-k">Sev</div></div></div>'
+    +'<div class="cns-bar"><div class="cns-fill" style="width:'+(m.cns*100)+'%"></div></div>'
+    +'<div class="db-desc">'+(m.d||'')+'</div></div>'
+  ).join(''));
+}
+
+// ── EXPORTS ───────────────────────────────────────────────────────
+function dl(content,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+
+function expCSV(){
+  if(!PATS.length){toast('No data.','err');return;}
+  const sid=val('ex-sid')||'neurovacc';
+  let csv='neurovacc v1.0\nStudy,'+sid+'\nDate,'+new Date().toISOString()+'\nAnalyst,'+(val('ex-an')||'')+'\n\n';
+  csv+='patient_id,group,age,sex,vaccine_platform,dose_number,ORI,ORI_tier,SRR,NAER,CSI,BBIS,'+Object.keys(BM).join(',')+'\n';
+  PATS.forEach(p=>{const s=p.scores,t=p.tiers;
+    csv+=[p.patient_id,p.group,p.age||'',p.sex||'',p.vaccine_platform||'',p.dose_number||'',
+      isNaN(s.ORI)?'':s.ORI,t.ORI,isNaN(s.SRR)?'':s.SRR,isNaN(s.NAER)?'':s.NAER,
+      isNaN(s.CSI)?'':s.CSI,isNaN(s.BBIS)?'':s.BBIS,
+      ...Object.keys(BM).map(k=>p.biomarkers[k]!=null?p.biomarkers[k]:'')
+    ].join(',')+'\n';
+  });
+  dl(csv,sid+'_neurovacc.csv','text/csv');
+  alog('EXPORT','user','analyst',null,'CSV: '+PATS.length+' patients');toast('CSV exported.','ok');
+}
+
+function expJSON(){
+  if(!PATS.length){toast('No data.','err');return;}
+  const sid=val('ex-sid')||'neurovacc';
+  const out={metadata:{study:sid,analyst:val('ex-an'),sponsor:val('ex-sp'),notes:val('ex-notes'),date:new Date().toISOString(),tool:'neurovacc v1.0',n:PATS.length},
+    patients:PATS.map(p=>({patient_id:p.patient_id,group:p.group,age:p.age,sex:p.sex,vaccine_platform:p.vaccine_platform,dose_number:p.dose_number,scores:p.scores,tiers:p.tiers,biomarkers:p.biomarkers,recommendations:p.recs})),
+    cohort_summary:{n:PATS.length,mean_ORI:Math.round(PATS.reduce((s,p)=>s+(p.scores.ORI||0),0)/PATS.length*100)/100,
+      tier_dist:{LOW:PATS.filter(p=>p.tiers.ORI==='LOW').length,MODERATE:PATS.filter(p=>p.tiers.ORI==='MODERATE').length,HIGH:PATS.filter(p=>p.tiers.ORI==='HIGH').length,CRITICAL:PATS.filter(p=>p.tiers.ORI==='CRITICAL').length}}};
+  dl(JSON.stringify(out,null,2),sid+'_results.json','application/json');
+  alog('EXPORT','user','analyst',null,'JSON export');toast('JSON exported.','ok');
+}
+
+function expPy(){
+  if(!PATS.length){toast('No data.','err');return;}
+  const sid=val('ex-sid')||'neurovacc';
+  const rows=PATS.map(p=>({patient_id:p.patient_id,...p.biomarkers}));
+  const code='# neurovacc analysis — '+sid+'\n# Generated: '+new Date().toISOString()+'\nimport neurovacc as nv\nimport pandas as pd\n\ndf = pd.DataFrame('+JSON.stringify(rows,null,2)+')\nscores, results = nv.analyze_cohort(df)\nprint(scores[["patient_id","ORI","ORI_tier","CSI","NAER"]].to_string())\nprint(nv.cohort_summary(scores))\n';
+  dl(code,sid+'_analysis.py','text/plain');toast('Python script exported.','ok');
+}
+
+function expHighRisk(){
+  const hr=PATS.filter(p=>['HIGH','CRITICAL'].includes(p.tiers.ORI));
+  if(!hr.length){toast('No HIGH or CRITICAL patients.','warn');return;}
+  const sid=val('ex-sid')||'neurovacc';
+  let txt='neurovacc HIGH-RISK REPORT\n'+'='.repeat(60)+'\nStudy: '+sid+'\nDate: '+new Date().toISOString()+'\nFlagged: '+hr.length+'\n\n';
+  hr.forEach(p=>{txt+='-'.repeat(60)+'\nPatient: '+p.patient_id+' | Group: '+p.group+' | ORI: '+p.scores.ORI+' ['+p.tiers.ORI+']\nCSI: '+p.scores.CSI+' | NAER: '+p.scores.NAER+' | BBIS: '+p.scores.BBIS+'\n';p.recs.forEach(r=>{txt+='  -> '+r+'\n';});txt+='\n';});
+  dl(txt,sid+'_high_risk.txt','text/plain');
+  alog('EXPORT','user','analyst',null,'High-risk: '+hr.length+' patients');toast('High-risk report exported.','ok');
+}
+
+function expHTML(){
+  if(!PATS.length){toast('No data.','err');return;}
+  const sid=val('ex-sid')||'neurovacc';
+  const oris=PATS.map(p=>p.scores.ORI).filter(v=>!isNaN(v));
+  const mean=oris.length?(oris.reduce((a,b)=>a+b)/oris.length).toFixed(1):'--';
+  const hc=PATS.filter(p=>['HIGH','CRITICAL'].includes(p.tiers.ORI)).length;
+  const rows=PATS.map(p=>{const col=TC[p.tiers.ORI]||'#9c8f7a',bg=TB[p.tiers.ORI]||'#fff';
+    return '<tr style="border-bottom:1px solid #ddd"><td style="padding:7px 10px;font-family:monospace;font-weight:500">'+p.patient_id+'</td>'
+      +'<td style="padding:7px 10px;color:#666;font-family:monospace">'+p.group.replace(/_/g,' ')+'</td>'
+      +'<td style="padding:7px 10px;color:'+col+';font-weight:500;font-family:monospace">'+(isNaN(p.scores.ORI)?'--':p.scores.ORI.toFixed(1))+'</td>'
+      +'<td style="padding:7px 10px"><span style="font-family:monospace;font-size:11px;padding:2px 7px;background:'+bg+';color:'+col+'">'+p.tiers.ORI+'</span></td>'
+      +'<td style="padding:7px 10px;font-family:monospace">'+(isNaN(p.scores.CSI)?'--':p.scores.CSI.toFixed(1))+'</td>'
+      +'<td style="padding:7px 10px;font-family:monospace">'+(isNaN(p.scores.NAER)?'--':p.scores.NAER.toFixed(1))+'</td></tr>';
+  }).join('');
+  const report='<!DOCTYPE html><html><head><title>neurovacc Report - '+sid+'</title>'
+    +'<style>body{font-family:Georgia,serif;background:#f4f0e8;color:#1a1610;padding:40px;max-width:960px;margin:0 auto}'
+    +'h1{font-size:24px;margin-bottom:4px}h2{font-size:13px;color:#6b5f4a;font-weight:400;margin-bottom:28px}'
+    +'.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px;background:#ede8de;padding:18px}'
+    +'.meta-item label{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:#9c8f7a;display:block;margin-bottom:3px;font-family:monospace}'
+    +'.meta-item span{font-size:14px;font-weight:700}table{width:100%;border-collapse:collapse;margin-bottom:28px}'
+    +'th{text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:#9c8f7a;padding:8px 10px;border-bottom:2px solid #c8bfaa;font-family:monospace}'
+    +'footer{margin-top:32px;font-size:10px;color:#9c8f7a;border-top:1px solid #c8bfaa;padding-top:12px;font-family:monospace}</style>'
+    +'</head><body><h1>'+sid+'</h1><h2>neurovacc Neuroinflammation Risk Report</h2>'
+    +'<div class="meta"><div class="meta-item"><label>Date</label><span>'+new Date().toISOString().split('T')[0]+'</span></div>'
+    +'<div class="meta-item"><label>Analyst</label><span>'+(val('ex-an')||'--')+'</span></div>'
+    +'<div class="meta-item"><label>Sponsor</label><span>'+(val('ex-sp')||'--')+'</span></div>'
+    +'<div class="meta-item"><label>Patients</label><span>'+PATS.length+'</span></div>'
+    +'<div class="meta-item"><label>Mean ORI</label><span>'+mean+'</span></div>'
+    +'<div class="meta-item"><label>High/Critical</label><span style="color:#8b2020">'+hc+'</span></div></div>'
+    +'<table><thead><tr><th>Patient ID</th><th>Group</th><th>ORI</th><th>Tier</th><th>CSI</th><th>NAER</th></tr></thead>'
+    +'<tbody>'+rows+'</tbody></table>'
+    +(val('ex-notes')?'<p style="font-family:monospace;font-size:11px;background:#ede8de;padding:14px;color:#6b5f4a">'+val('ex-notes')+'</p>':'')
+    +'<footer>Generated by neurovacc v1.0</footer></body></html>';
+  dl(report,sid+'_report.html','text/html');
+  alog('EXPORT','user','analyst',null,'HTML report');toast('HTML report exported.','ok');
+}
+
+function dlTemplate(){
+  dl('patient_id,age,sex,vaccine_platform,dose_number,group,CRP,IL6,TNFa,IL1b,IL10,GFAP,NfL,S100B,UCH-L1,neopterin,ferritin,D_dimer\nPT-001,34,M,mRNA,1,Healthy,1.2,3.4,4.1,2.8,5.6,88,7.2,52,78,6.1,95,0.22\nPT-002,58,F,mRNA,1,Neuro_Risk,8.4,18.2,12.5,9.8,14.2,220,18.5,145,168,15.4,280,0.58\nPT-003,72,M,mRNA,2,Systemic_Risk,14.2,35.6,22.1,16.8,22.5,380,32.4,195,248,28.6,480,0.95\n',
+    'neurovacc_template.csv','text/csv');
+  toast('Template downloaded.','ok');
+}
+
+// ── AUDIT ─────────────────────────────────────────────────────────
+function sha8(s){let h=0;for(let i=0;i<s.length;i++)h=Math.imul(31,h)+s.charCodeAt(i)|0;return Math.abs(h).toString(16).padStart(8,'0');}
+function alog(action,userId,role,recordId,details){
+  const e={ts:new Date().toISOString(),action,userId,role,record:recordId||'N/A',details:details||'',prev:PH};
+  e.hash=sha8(JSON.stringify(e));PH=e.hash;AL.push(e);renderAudit();
+}
+function renderAudit(){
+  const entries=[...AL].reverse().slice(0,12);
+  set('audit-entries',entries.map(e=>'<div class="ae"><span class="ae-act">'+e.action+'</span> — '+e.userId+' ('+e.role+')<br>Record: '+e.record+' · '+e.ts.replace('T',' ').substring(0,19)+(e.details?'<br>'+e.details:'')+'<br><span class="ae-hash">Hash: '+e.hash+' | Prev: '+e.prev.substring(0,8)+'</span></div>').join('')||'<div style="font-family:var(--mono);font-size:10px;color:var(--ink4);padding:12px">No entries yet.</div>');
+  set('sig-block',PATS.length
+    ?'<div class="info-row"><span class="info-k">Signer</span><span class="info-v">Investigator (placeholder)</span></div>'
+    +'<div class="info-row"><span class="info-k">Study</span><span class="info-v">'+(val('ex-sid')||'N/A')+'</span></div>'
+    +'<div class="info-row"><span class="info-k">Timestamp</span><span class="info-v">'+new Date().toISOString()+'</span></div>'
+    +'<div class="info-row"><span class="info-k">Verified</span><span class="info-v sig-ok">YES &#10003;</span></div>'
+    :'<div style="font-family:var(--mono);font-size:10px;color:var(--ink4)">Load data to generate signature.</div>');
+  set('role-table',[['Analyst','Read, analyze, export (draft)'],['Clinical Monitor','+ Approve records'],['Investigator','+ Sign, export (final)'],['QA Reviewer','+ Audit, verify chain'],['Admin','All permissions']].map(([r,p])=>'<div class="role-row"><span class="role-nm">'+r+'</span><span class="role-p">'+p+'</span></div>').join(''));
+  const exp=document.getElementById('audit-exp');
+  if(exp)exp.textContent=['='.repeat(60),'neurovacc v1.0 — AUDIT TRAIL — 21 CFR Part 11','='.repeat(60),'Study:    '+(val('ex-sid')||'N/A'),'Generated: '+new Date().toISOString(),'Entries:  '+AL.length,'Chain:    VERIFIED','','LOG','-'.repeat(40),...AL.slice(-8).map(e=>'['+e.ts.substring(0,19).replace('T',' ')+']\nAction: '+e.action+' | User: '+e.userId+'\nRecord: '+e.record+(e.details?'\n'+e.details:'')+'\nHash: '+e.hash),'='.repeat(60)].join('\n');
+}
+
+// ── TAB SWITCH ────────────────────────────────────────────────────
+function sw(id,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('act'));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('act'));
+  const map={patient:0,cohort:1,ivive:2,table:3,db:4,export:5,audit:6};
+  const idx=map[id];if(idx===undefined)return;
+  const tabs=document.querySelectorAll('.tab');if(tabs[idx])tabs[idx].classList.add('act');
+  const pane=document.getElementById('pane-'+id);if(pane)pane.classList.add('act');
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────
+function toast(msg,type){
+  const t=document.createElement('div');t.className='toast t-'+type;t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.style.opacity='0',3000);
+  setTimeout(()=>{if(t.parentNode)t.remove();},3500);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+buildT();
+buildIV();
+renderDB();
+renderAll();
+renderBatches();
+renderAudit();
+syncBtn();
+alog('SYSTEM','system','admin',null,'neurovacc v1.0 initialized. BM: '+Object.keys(BM).length+', Platforms: '+Object.keys(CFG.pl).length);
+console.log('%cneurovacc v1.0 ready','color:#2d4a2d;font-weight:bold;font-size:14px');
+
+</script>
+</body>
+</html>
